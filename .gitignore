@@ -33,3 +33,5 @@ Thumbs.db
 
 # Lokal abgelegte Orca-Slicer-Installer
 **/OrcaSlicer_Windows_Installer*.exe
+/Hackathon/.vs/Hackathon
+/Hackathon/Properties
