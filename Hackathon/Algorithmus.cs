@@ -2,6 +2,12 @@ using System;
 
 namespace Hackathon;
 
+/*
+ * Class of the "Schauer" Algorithm
+ * 
+ * Just Schauer and God know what's happening
+*/
+
 public static class Algorithmus
 {
     public struct Pos2D(int row, int col)

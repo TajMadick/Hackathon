@@ -3,6 +3,17 @@ using Hackathon;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
+/*
+ * Main Class of the Program
+ * 
+ * TODOs:
+ * Proper Error Handling still missing
+ * Fix API Endpoints
+ * Maybe add a button to manually enter the play (in the UI if the cam fails)
+ * Cleanup code
+*/
+
+
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 var game = new Game();
@@ -90,14 +101,18 @@ class Game
     {
         return kamera.getGrid();
     }
+
     public bool[,] MakePerfectMove()
     {
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         bool[,] kameraGrid = kamera.getGrid();
+
         // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
         Algorithmus.Pos2D perfectMove = Algorithmus.GetBestPosition(kameraGrid);
+
         // Arm sollte InvalidOperationException machen wenn Hardware ned geht
         _robot.Armlogik(perfectMove);
+
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         return kamera.getGrid();
     }
@@ -106,6 +121,7 @@ class Game
     {
         // Arm sollte InvalidOperationException machen wenn Hardware ned geht
         _robot.Armlogik(newMove);
+
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         return kamera.getGrid();
     }
