@@ -1,16 +1,19 @@
 namespace Hackathon;
 
-public class Algorithmus
+public static class Algorithmus
 {
     public struct Pos2D(int row, int col)
     {
         public int Row { get; set; } = row;
         public int Col { get; set; } = col;
+
+        public bool InvalidPos()
+        {
+            return this.Row < 0 || this.Col < 0 || this.Col > 2 || this.Row > 2;
+        }
     }
 
-    private bool[,] validMoves = new bool[3, 3];
-
-    private int GetAmountPieces(bool[,] grid)
+    private static int GetAmountPieces(bool[,] grid)
     {
         int count = 0;
         foreach (bool field in grid)
@@ -21,12 +24,12 @@ public class Algorithmus
         return count;
     }
 
-    private bool IsTileOccupied(bool[,] grid, Pos2D tile)
+    private static bool IsTileOccupied(bool[,] grid, Pos2D tile)
     {
         return grid[tile.Row, tile.Col];
     }
 
-    private bool IsSafeMove(bool[,] grid, Pos2D move)
+    private static bool IsSafeMove(bool[,] grid, Pos2D move)
     {
         if (IsTileOccupied(grid, move)) return false;
 
@@ -36,7 +39,7 @@ public class Algorithmus
         return !lost;
     }
 
-    bool HasLost(bool[,] grid)
+    static bool HasLost(bool[,] grid)
     {
         for (int i = 0; i < 3; i++)
         {
@@ -51,7 +54,7 @@ public class Algorithmus
                || (grid[0, 2] && grid[1, 1] && grid[2, 0]);
     }
 
-    int Minimax(bool[,] grid, bool ourMove)
+    static int Minimax(bool[,] grid, bool ourMove)
     {
         // wenn ourMove war der letzte Move bei dem er verkackt hat sein Move
         if (HasLost(grid)) return ourMove ? 1 : -1;
@@ -92,7 +95,7 @@ public class Algorithmus
         }
     }
 
-    public Pos2D GetBestPosition(bool[,] grid)
+    public static Pos2D GetBestPosition(bool[,] grid)
     {
         int piecesPlaced = GetAmountPieces(grid);
 
@@ -138,86 +141,7 @@ public class Algorithmus
             }
         }
 
-        return bestMove ?? backupMove ?? new Pos2D(-1,-1);
+        return bestMove ?? backupMove ?? throw new Exception("Es gibt keine Züge mehr");
     }
 }
 
-/*
-namespace Hackathon;
-
-public class Algorithmus
-{
-    
-    public static (int Row, int Col) GetBestMove(bool[,] board)
-    {
-        bool HasLost()
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                if (board[i, 0] && board[i, 1] && board[i, 2])
-                    return true;
-
-                if (board[0, i] && board[1, i] && board[2, i])
-                    return true;
-            }
-
-            return (board[0, 0] && board[1, 1] && board[2, 2])
-                   || (board[0, 2] && board[1, 1] && board[2, 0]);
-        }
-
-        int Minimax(bool myTurn, int depth)
-        {
-            if (HasLost())
-                return myTurn ? 10 - depth : depth - 10;
-
-            int best = myTurn ? int.MinValue : int.MaxValue;
-
-            for (int r = 0; r < 3; r++)
-            {
-                for (int c = 0; c < 3; c++)
-                {
-                    if (board[r, c])
-                        continue;
-
-                    board[r, c] = true;
-                    int score = Minimax(!myTurn, depth + 1);
-                    board[r, c] = false;
-
-                    best = myTurn
-                        ? Math.Max(best, score)
-                        : Math.Min(best, score);
-                }
-            }
-
-            return best;
-        }
-
-        if (HasLost())
-            return (-1, -1);
-
-        int bestScore = int.MinValue;
-        (int Row, int Col) bestMove = (-1, -1);
-
-        for (int r = 0; r < 3; r++)
-        {
-            for (int c = 0; c < 3; c++)
-            {
-                if (board[r, c])
-                    continue;
-
-                board[r, c] = true;
-                int score = Minimax(false, 1);
-                board[r, c] = false;
-
-                if (score > bestScore)
-                {
-                    bestScore = score;
-                    bestMove = (r, c);
-                }
-            }
-        }
-
-        return bestMove;
-    }
-}
-*/
