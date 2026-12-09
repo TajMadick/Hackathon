@@ -1,11 +1,84 @@
 {
   "version": 4,
   "targets": {
-    "net10.0": {}
+    "net10.0": {
+      "Fill.URLib/3.0.0": {
+        "type": "package",
+        "dependencies": {
+          "Serilog": "4.4.0"
+        },
+        "compile": {
+          "lib/netstandard2.1/Fill.URLib.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.1/Fill.URLib.dll": {}
+        }
+      },
+      "Serilog/4.4.2": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Serilog.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Serilog.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/Serilog.targets": {}
+        }
+      }
+    }
   },
-  "libraries": {},
+  "libraries": {
+    "Fill.URLib/3.0.0": {
+      "sha512": "181b/kZa/bJ7rVL/odN9VQzot0XZm0uydz0SmdmHQNj1iVF2iks/Jwc3oylVmfVgAgTXEED03eArNp+aayuloA==",
+      "type": "package",
+      "path": "fill.urlib/3.0.0",
+      "files": [
+        ".nupkg.metadata",
+        "fill.urlib.3.0.0.nupkg.sha512",
+        "fill.urlib.nuspec",
+        "lib/netstandard2.1/Fill.URLib.dll"
+      ]
+    },
+    "Serilog/4.4.2": {
+      "sha512": "EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng==",
+      "type": "package",
+      "path": "serilog/4.4.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "build/Serilog.targets",
+        "buildTransitive/Serilog.targets",
+        "icon.png",
+        "lib/net10.0/Serilog.dll",
+        "lib/net10.0/Serilog.xml",
+        "lib/net462/Serilog.dll",
+        "lib/net462/Serilog.xml",
+        "lib/net471/Serilog.dll",
+        "lib/net471/Serilog.xml",
+        "lib/net6.0/Serilog.dll",
+        "lib/net6.0/Serilog.xml",
+        "lib/net8.0/Serilog.dll",
+        "lib/net8.0/Serilog.xml",
+        "lib/net9.0/Serilog.dll",
+        "lib/net9.0/Serilog.xml",
+        "lib/netstandard2.0/Serilog.dll",
+        "lib/netstandard2.0/Serilog.xml",
+        "serilog.4.4.2.nupkg.sha512",
+        "serilog.nuspec"
+      ]
+    }
+  },
   "projectFileDependencyGroups": {
-    "net10.0": []
+    "net10.0": [
+      "Fill.URLib >= 3.0.0",
+      "Serilog >= 4.4.2"
+    ]
   },
   "packageFolders": {
     "/home/alex/.nuget/packages/": {}
@@ -51,6 +124,16 @@
       "net10.0": {
         "framework": "net10.0",
         "targetAlias": "net10.0",
+        "dependencies": {
+          "Fill.URLib": {
+            "target": "Package",
+            "version": "[3.0.0, )"
+          },
+          "Serilog": {
+            "target": "Package",
+            "version": "[4.4.2, )"
+          }
+        },
         "imports": [
           "net461",
           "net462",

@@ -1,0 +1,60 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Hackathon/1.0.0": {
+        "dependencies": {
+          "Fill.URLib": "3.0.0",
+          "Serilog": "4.4.2"
+        },
+        "runtime": {
+          "Hackathon.dll": {}
+        }
+      },
+      "Fill.URLib/3.0.0": {
+        "dependencies": {
+          "Serilog": "4.4.2"
+        },
+        "runtime": {
+          "lib/netstandard2.1/Fill.URLib.dll": {
+            "assemblyVersion": "3.0.0.0",
+            "fileVersion": "3.0.0.0"
+          }
+        }
+      },
+      "Serilog/4.4.2": {
+        "runtime": {
+          "lib/net10.0/Serilog.dll": {
+            "assemblyVersion": "4.4.0.0",
+            "fileVersion": "4.4.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Hackathon/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Fill.URLib/3.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-181b/kZa/bJ7rVL/odN9VQzot0XZm0uydz0SmdmHQNj1iVF2iks/Jwc3oylVmfVgAgTXEED03eArNp+aayuloA==",
+      "path": "fill.urlib/3.0.0",
+      "hashPath": "fill.urlib.3.0.0.nupkg.sha512"
+    },
+    "Serilog/4.4.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-EHiwlKBDv4JwehMjA9PAFyWVLAuWaxQIwj22mDsBuNC4CQlSWNld7G4b/zI945Im/sgcW+IcBzljCGg8D9kkng==",
+      "path": "serilog/4.4.2",
+      "hashPath": "serilog.4.4.2.nupkg.sha512"
+    }
+  }
+}
