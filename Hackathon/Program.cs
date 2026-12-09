@@ -1,4 +1,11 @@
-﻿using Fill.URLib;
+﻿using Hackathon;
 
-var robotClient = new RobotClient("192.168.100.1");
-robotClient.Connect(RobotClientType.PrimaryClient);
+Algorithmus alg = new Algorithmus();
+bool[,] inputArray =
+{
+    { true, false, false },
+    { false, true, false },
+    { false, false, false },
+};
+Algorithmus.Pos2D output = alg.GetBestPosition(inputArray);
+Console.WriteLine(output.Row + " " + output.Col);
