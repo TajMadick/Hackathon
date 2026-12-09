@@ -1,0 +1,32 @@
+# Abhängigkeiten
+**/node_modules/
+
+# Angular und Build-Ausgaben
+**/dist/
+**/.angular/
+
+# .NET Build-Ausgaben
+**/bin/
+**/obj/
+
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+
+# Lokale Umgebungsvariablen und Geheimnisse
+.env
+.env.*
+!.env.example
+
+# Logs und temporäre Dateien
+*.log
+*.tmp
+*.bak
+
+# Betriebssystem- und Editor-Dateien
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
