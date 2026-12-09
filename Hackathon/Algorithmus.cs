@@ -1,3 +1,5 @@
+using System;
+
 namespace Hackathon;
 
 public static class Algorithmus
@@ -141,7 +143,7 @@ public static class Algorithmus
             }
         }
 
-        return bestMove ?? backupMove ?? throw new Exception("Es gibt keine Züge mehr");
+        return bestMove ?? backupMove ?? throw new ArgumentException("Es gibt keine Züge mehr");
     }
 }
 
