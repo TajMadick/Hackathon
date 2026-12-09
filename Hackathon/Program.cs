@@ -54,11 +54,11 @@ app.MapGet("/api/makeMove", () =>
     }
 });
 
-app.MapGet("/api/makeMove/{row:int}/{col:int}", () =>
+app.MapGet("/api/makeMove/{row:int}/{col:int}", (int row, int col) =>
 {
     try
     {
-        var newGrid = game.MakeMove();
+        var newGrid = game.MakeMove(new Algorithmus.Pos2D(row, col));
 
         return Results.Ok(newGrid);
     }
@@ -83,7 +83,7 @@ class Game
     private Robot _robot;
     public Game()
     {
-        
+        _robot = new Robot();
     }
         
     public bool[,] GetGrid()
@@ -97,7 +97,7 @@ class Game
         // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
         Algorithmus.Pos2D perfectMove = Algorithmus.GetBestPosition(kameraGrid);
         // Arm sollte InvalidOperationException machen wenn Hardware ned geht
-        Arm.Armlogik(perfectMove);
+        _robot.Armlogik(perfectMove);
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         return kamera.getGrid();
     }
@@ -105,7 +105,7 @@ class Game
     public bool[,] MakeMove(Algorithmus.Pos2D newMove)
     {
         // Arm sollte InvalidOperationException machen wenn Hardware ned geht
-        Arm.Armlogik(newMove);
+        _robot.Armlogik(newMove);
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         return kamera.getGrid();
     }
