@@ -36,7 +36,7 @@
     </div>
 
     <div class="game-actions">
-      <button class="action-button" type="button" [disabled]="resetting()" (click)="onAction()">Spielzug starten</button>
+      <button class="action-button" type="button" [disabled]="hasThreeInARow() || resetting()" (click)="onAction()">Spielzug starten</button>
       <button class="reset-button" type="button" [disabled]="resetting()" (click)="onReset()">Spielfeld zurücksetzen</button>
     </div>
 
