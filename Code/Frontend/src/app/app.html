@@ -1,0 +1,30 @@
+<div class="page-layout">
+  <main class="game-card" aria-labelledby="game-title">
+    <h1 id="game-title">Spielfeld</h1>
+    <p class="team-name">Rutschpartie</p>
+
+    <div class="game-grid" role="grid" aria-label="3 mal 3 Spielfeld">
+      @for (row of grid(); track $index) {
+        <div class="game-row" role="row">
+          @for (col of row; track $index) {
+            <div class="game-cell" role="gridcell" [attr.aria-label]="col ? 'Markiert' : 'Leer'">
+              @if (col) {
+                <span class="marker" aria-hidden="true"></span>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <button class="action-button" type="button" (click)="onAction()">Spielzug starten</button>
+
+  </main>
+
+  @if (statusErrorGrid()) {
+    <aside class="error-area" aria-labelledby="error-title" role="status" aria-live="polite">
+      <h2 id="error-title">ERROR</h2>
+      <p class="error-message">{{ statusErrorGrid() }}</p>
+    </aside>
+  }
+</div>
