@@ -63,9 +63,9 @@ class Game
         }
     }
 
-    public Robot.Status GetRobotStatus()
+    public Robot.UIStatus GetRobotStatus()
     {
-        return _robot.GetStatus();
+        return _robot.GetUIStatus();
     }
 
     public bool[,] GetGrid()
