@@ -1,0 +1,114 @@
+using Hackathon;
+
+var alg = new Algorithmus();
+var camera = new Camera();
+//var grid = camera.GetBoard();
+
+//bool[,] inputArray =
+//{
+//    { true, false, false },
+//    { false, true, false },
+//    { false, false, false },
+//};
+
+//Algorithmus.Pos2D output = alg.GetBestPosition(grid);
+//Console.WriteLine(output.Row + " " + output.Col);
+
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddOpenApi();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularDev", policy =>
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+var app = builder.Build();
+app.UseCors("AngularDev");
+var game = new Game();
+game.StartGame();
+
+// 2D Grid zurückgeben
+app.MapGet("/api/grid", () =>
+{
+    try
+    {
+        var grid = game.GetGrid();
+
+        return Results.Ok(ToJaggedGrid(grid));
+    }
+    catch (InvalidOperationException ex)
+    {
+        // HTTP 409
+        return Results.Conflict(new { Fehler = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        // HTTP 500
+        return Results.Problem(detail: ex.Message, statusCode: 500);
+    }
+
+});
+
+app.MapGet("/api/makeMove", () =>
+{
+    try
+    {
+        game.MakePerfectMove();
+
+        return Results.Ok();
+    }
+    catch (ArgumentException ex)
+    {
+        // HTTP 400
+        return Results.BadRequest(new { Fehler = ex.Message });
+    }
+    catch (InvalidOperationException ex)
+    {
+        // HTTP 409
+        return Results.Conflict(new { Fehler = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        // HTTP 500
+        return Results.Problem(detail: ex.Message, statusCode: 500);
+    }
+});
+
+app.MapGet("/api/makeCustomMove", (int row, int col) =>
+{
+    try
+    {
+        var newGrid = game.MakeCustomMove(new Algorithmus.Pos2D(row, col));
+
+        return Results.Ok(ToJaggedGrid(newGrid));
+    }
+    catch (ArgumentException ex)
+    {
+        // HTTP 400
+        return Results.BadRequest(new { Fehler = ex.Message });
+    }
+    catch (InvalidOperationException ex)
+    {
+        // HTTP 409
+        return Results.Conflict(new { Fehler = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        // HTTP 500
+        return Results.Problem(detail: ex.Message, statusCode: 500);
+    }
+});
+
+app.MapOpenApi("/swagger/{documentName}/swagger.json");
+app.Run("http://localhost:5000");
+
+static bool[][] ToJaggedGrid(bool[,] grid)
+{
+    return Enumerable.Range(0, grid.GetLength(0))
+        .Select(row => Enumerable.Range(0, grid.GetLength(1))
+            .Select(col => grid[row, col])
+            .ToArray())
+        .ToArray();
+}
