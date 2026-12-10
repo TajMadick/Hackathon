@@ -5,7 +5,7 @@ namespace Hackathon;
 
 
 /*
- * Class of the Robots Controlls
+ * Class of the Robots Controls
  * 
  * Block: 9x9 cm
  * Line: 2 mm
@@ -13,18 +13,22 @@ namespace Hackathon;
  * Abstand: 6 cm
  * 
  * TODOs:
- * Error Handling -> Exeptions!
+ * Error Handling -> Exceptions!
  * Clean Functions to call + :)
 */
 
 public class Robot
 {
     private RobotClient _robotClient;
+    private Status _status;
 
     public Robot()
     {
         _robotClient = new RobotClient(Consts.ROBOT_IP);
         _robotClient.Connect(RobotClientType.PrimaryClient);
+
+        HardwareChecks();
+        _status.RobotMovement = RobotMovement.IDLE;
     }
 
     ~Robot()
@@ -82,5 +86,64 @@ public class Robot
     {
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
+    }
+
+    public void HardwareChecks()
+    {
+        _status.no_Error = false;
+        _status.Bolt_Sensor_Error = false;
+        _status.Component_Sensor_Error = false;
+        
+        if (_robotClient.DigitalInputs[4] == _robotClient.DigitalInputs[5])
+        {
+            _status.Bolt_Sensor_Error = true;
+        } 
+
+        if (_robotClient.DigitalInputs[6] == _robotClient.DigitalInputs[7])
+        {
+            _status.Component_Sensor_Error = true;
+        }
+
+        _status.no_Error = !((_status.Component_Sensor_Error) | (_status.Bolt_Sensor_Error));
+    }
+
+    public Status GetStatus()
+    {
+        return _status;
+    }
+    
+    public void Tests()
+    {
+        /*while (true)
+        {
+            if(_robotClient.DigitalInputs[6]) Console.WriteLine("Teil erkannt!");
+            if (_robotClient.DigitalInputs[7]) Console.WriteLine("Teil NICHT erkannt!");
+        }
+        */
+        
+        // InvalidOperationException
+        
+        
+    }
+    
+    
+
+    public enum RobotMovement
+    {
+        IDLE,
+        MOVING,
+        OPENENG_CLAW,
+        CLOSING_CLAW,
+        STARTING_TIMER,
+        STOPPING_TIMER
+    }
+
+    public struct Status
+    {
+        public bool no_Error { get; set; }
+        public bool Bolt_Sensor_Error { get; set; }
+        public bool Component_Sensor_Error { get; set; }
+        
+        public RobotMovement RobotMovement { get; set; }
     }
 }

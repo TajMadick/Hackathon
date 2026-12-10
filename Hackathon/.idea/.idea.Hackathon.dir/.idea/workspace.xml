@@ -4,11 +4,10 @@
     <projectFile>Hackathon.csproj</projectFile>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="21f3df8b-445c-4984-9cb9-ad94202ac893" name="Changes" comment="">
+    <list default="true" id="cad9c123-d919-4c1d-9fe0-2a2633188818" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.Hackathon.dir/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.Hackathon.dir/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Algorithmus.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Algorithmus.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Consts.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Consts.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Robot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Robot.cs" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -19,58 +18,83 @@
     <option name="firstShow" value="false" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$/.." value="main" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
-  <component name="GitHubPullRequestSearchHistory">{
-  &quot;lastFilter&quot;: {
-    &quot;state&quot;: &quot;OPEN&quot;,
-    &quot;assignee&quot;: &quot;TajMadick&quot;
-  }
-}</component>
-  <component name="GithubPullRequestsUISettings">{
-  &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;git@github.com:TajMadick/Hackathon.git&quot;,
-    &quot;accountId&quot;: &quot;293bce45-a23d-445e-b59f-919e92c0b954&quot;
-  }
-}</component>
-  <component name="HighlightingSettingsPerFile">
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/860e9411cc544304b6e5c2cbf4f0d9b72d600/b8/1d3ea968/Console.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Algorithmus.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Endpoints.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Robot.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock:///Immediate Window" root0="FORCE_HIGHLIGHTING" />
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0000023975627412" />
+      <entry key="MS500" value="1.075154328056136" />
+      <entry key="S2" value="1.5235865711982721" />
+      <entry key="S5" value="1.7721509696440174" />
+      <entry key="S10" value="1.8998736440025616" />
+      <entry key="S30" value="3.2027952348972035" />
+      <entry key="S60" value="6.3899022538373655" />
+      <entry key="M2" value="11.449472448730894" />
+      <entry key="M5" value="29.74762999782091" />
+      <entry key="M10" value="73.1943032063113" />
+      <entry key="M15" value="112.11508998954424" />
+      <entry key="M30" value="184.43781097453916" />
+      <entry key="H1" value="243.2465099096032" />
+      <entry key="H2" value="281.35114536352063" />
+      <entry key="H4" value="303.13414057855107" />
+      <entry key="D1" value="322.8684348741015" />
+      <entry key="W1" value="326.4058790656664" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="4.737785066012209E-303" />
+      <entry key="MS500" value="3.441757556901598E-61" />
+      <entry key="S2" value="9.993904670156546E-16" />
+      <entry key="S5" value="1.7557383998448112E-6" />
+      <entry key="S10" value="0.0025356884729540396" />
+      <entry key="S30" value="0.38179479633974495" />
+      <entry key="S60" value="1.504760953156997" />
+      <entry key="M2" value="3.8965682784642097" />
+      <entry key="M5" value="12.62068856987633" />
+      <entry key="M10" value="28.224332442117372" />
+      <entry key="M15" value="41.114683710073294" />
+      <entry key="M30" value="64.89685527133798" />
+      <entry key="H1" value="84.50885391056855" />
+      <entry key="H2" value="97.38970806131145" />
+      <entry key="H4" value="104.81477634429844" />
+      <entry key="D1" value="111.57931031058406" />
+      <entry key="W1" value="112.79560986002016" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9012525498104252" />
+      <entry key="MS500" value="1.0525195265901737" />
+      <entry key="S2" value="1.5147847798952647" />
+      <entry key="S5" value="1.7678913098006692" />
+      <entry key="S10" value="1.8970165014917817" />
+      <entry key="S30" value="3.5367256800209033" />
+      <entry key="S60" value="7.822006738303672" />
+      <entry key="M2" value="15.268166596654517" />
+      <entry key="M5" value="42.28325829768229" />
+      <entry key="M10" value="101.3283977092477" />
+      <entry key="M15" value="153.14389043509865" />
+      <entry key="M30" value="249.26842650419465" />
+      <entry key="H1" value="327.7127562388089" />
+      <entry key="H2" value="378.7164507003463" />
+      <entry key="H4" value="407.9358244842349" />
+      <entry key="D1" value="434.44542798755054" />
+      <entry key="W1" value="439.20115442891137" />
+    </decayedShown>
   </component>
-  <component name="ProjectColorInfo">{
-  &quot;associatedIndex&quot;: 7,
-  &quot;fromUser&quot;: false
-}</component>
-  <component name="ProjectId" id="3NESKQtfbr1tHV8meiAXbHYtqbe" />
-  <component name="ProjectViewState">
-    <option name="hideEmptyMiddlePackages" value="true" />
-    <option name="showLibraryContents" value="true" />
-  </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;.NET Project.Hackathon.executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;XThreadsFramesViewSplitterKey&quot;: &quot;0.63844395&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/alex/Code/C#/Hackathon/Hackathon&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    ".NET Project.Start.executor": "Run",
+    "git-widget-placeholder": "dev"
   }
-}</component>
+}]]></component>
   <component name="RunManager">
-    <configuration name="Hackathon" type="DotNetProject" factoryName=".NET Project">
-      <option name="EXE_PATH" value="" />
+    <configuration name="Start" type="DotNetProject" factoryName=".NET Project">
+      <option name="EXE_PATH" value="$PROJECT_DIR$/bin/Debug/net10.0/Hackathon" />
       <option name="PROGRAM_PARAMETERS" value="" />
-      <option name="WORKING_DIRECTORY" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
       <option name="PASS_PARENT_ENVS" value="1" />
       <option name="ENV_FILE_PATHS" value="" />
       <option name="REDIRECT_INPUT_PATH" value="" />
@@ -83,45 +107,14 @@
       <option name="PROJECT_ARGUMENTS_TRACKING" value="1" />
       <option name="PROJECT_WORKING_DIRECTORY_TRACKING" value="1" />
       <option name="PROJECT_KIND" value="DotNetCore" />
-      <option name="PROJECT_TFM" value="" />
+      <option name="PROJECT_TFM" value="net10.0" />
       <method v="2">
         <option name="Build" />
       </method>
     </configuration>
   </component>
   <component name="TaskManager">
-    <task active="true" id="Default" summary="Default task">
-      <changelist id="21f3df8b-445c-4984-9cb9-ad94202ac893" name="Changes" comment="" />
-      <created>1796810669313</created>
-      <option name="number" value="Default" />
-      <option name="presentableId" value="Default" />
-      <updated>1796810669313</updated>
-    </task>
     <servers />
   </component>
-  <component name="TypeScriptGeneratedFilesManager">
-    <option name="version" value="3" />
-  </component>
   <component name="UnityProjectConfiguration" hasMinimizedUI="false" />
-  <component name="VcsManagerConfiguration">
-    <option name="CLEAR_INITIAL_COMMIT_MESSAGE" value="true" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
-          <properties exception="System.OperationCanceledException" breakIfHandledByOtherCode="false" displayValue="System.OperationCanceledException" />
-          <option name="timeStamp" value="1" />
-        </breakpoint>
-        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
-          <properties exception="System.Threading.Tasks.TaskCanceledException" breakIfHandledByOtherCode="false" displayValue="System.Threading.Tasks.TaskCanceledException" />
-          <option name="timeStamp" value="2" />
-        </breakpoint>
-        <breakpoint enabled="true" type="DotNet_Exception_Breakpoints">
-          <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
-          <option name="timeStamp" value="3" />
-        </breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
-  </component>
 </project>
