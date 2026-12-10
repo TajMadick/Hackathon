@@ -25,7 +25,12 @@ app.UseCors(x => x
 var game = new Game();
 game.StartGame(app.Lifetime.ApplicationStopping);
 
-game.MakePerfectMove();
+bool[,] testGrid = new bool[3, 3];
+testGrid[0, 0] = true;
+testGrid[0, 2] = true;
+
+Algorithmus.Pos2D best = Algorithmus.VisualizeBestPosition(testGrid, delayMs: 50);
+return;
 
 // 2D Grid zurückgeben
 app.MapGet("/api/grid", () =>
