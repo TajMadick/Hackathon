@@ -57,33 +57,18 @@ app.MapPost("/api/grid/reset", () =>
     return Results.NoContent();
 });
 
-app.MapGet("/api/roboErrors/stream", async (
-    HttpContext context,
-    CancellationToken ct) =>
+app.MapGet("/api/roboErrors", () =>
 {
-    context.Response.Headers.ContentType = "text/event-stream";
-    using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+    var robotStatus = game.GetRobotStatus();
+    var errors = new List<string>();
 
-    while (await timer.WaitForNextTickAsync(ct))
-    {
-        var robotStatus = game.GetRobotStatus();
+    if (robotStatus.Bolt_Sensor_Error)
+        errors.Add("Bolt Sensor abgesteckt");
 
-        if (robotStatus.Bolt_Sensor_Error)
-        {
-            await context.Response.WriteAsync(
-                "event: backend-error\ndata: {\"Fehler\":\"Bolt Sensor abgesteckt\"}\n\n", ct);
-            await context.Response.Body.FlushAsync(ct);
-        }
+    if (robotStatus.Component_Sensor_Error)
+        errors.Add("Component Sensor abgesteckt");
 
-        if (robotStatus.Component_Sensor_Error)
-        {
-            await context.Response.WriteAsync(
-                "event: backend-error\ndata: {\"Fehler\":\"Component Sensor abgesteckt\"}\n\n", ct);
-            await context.Response.Body.FlushAsync(ct); 
-        }
-    }
-
-    return Results.Empty;
+    return Results.Ok(errors);
 });
 
 app.MapGet("/api/makeMove", () =>
