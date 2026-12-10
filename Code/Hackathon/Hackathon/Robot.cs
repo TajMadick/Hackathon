@@ -215,6 +215,8 @@ public class Robot
     {
         while (true)
         {
+            if (!HardwareChecks().no_Error) throw new InvalidOperationException();
+            
             if (_robotClient.DigitalInputs[4])
             {
                 ExtendBolt();
