@@ -30,9 +30,11 @@ public static class Consts
 
     public static readonly double DISTANCE_TILES = 0.092;
 
-    public static readonly double BLOCK_HEIGHT = 0.025 + 0.005;
+    public static readonly double BLOCK_HEIGHT = 0.025 + ROBOT_INACCURACY;
 
-    public static readonly double BLOCK_LENGTH = 0.045 + 0.005;
+    public static readonly double BLOCK_LENGTH = 0.045 + ROBOT_INACCURACY;
+
+    public static readonly double ROBOT_INACCURACY = 0.005;
 
     // Position of the Robot for the cam to look good
     public static readonly Pose POSE_FREE_CAM = new Pose(0.39485570596427383, -0.1542408181448363, 0.3970728090682924, -1.741629292959563, 1.8885611470679007, -0.8891915482671535);
