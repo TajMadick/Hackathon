@@ -7,17 +7,14 @@ import { Component } from '@angular/core';
   styleUrl: './app.scss'
 })
 export class App {
-  // Platzhalter für die später vom Backend gelieferte 3x3-Matrix.
+  /** 3×3-Anzeigedaten; kann später direkt mit der Backend-Antwort befüllt werden. */
   grid: boolean[][] = [
-    [true, false, false],
-    [false, false, true],
-    [true, false, true]
+    [false, true, false],
+    [false, false, false],
+    [false, false, false]
   ];
-  errorMessage: string | null = null;
 
-  get activeCount(): number {
-    return this.grid.flat().filter(Boolean).length;
-  }
+  errorMessage: string | null = null;
 
   spielzugGestartet(): void {
     console.log('Spielzug gestartet');

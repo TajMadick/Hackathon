@@ -1,25 +1,25 @@
 {
-  "hash": "d33b30e5",
+  "hash": "0431e950",
   "configHash": "8ecbf041",
-  "lockfileHash": "4188266e",
-  "browserHash": "8f6c84fd",
+  "lockfileHash": "f0397ba8",
+  "browserHash": "a36a073f",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "aaf07c2b",
+      "fileHash": "768c2487",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "225d57b6",
+      "fileHash": "3a8df4bd",
       "needsInterop": false
     },
     "@angular/router": {
       "src": "../../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
       "file": "@angular_router.js",
-      "fileHash": "2315c765",
+      "fileHash": "e79206eb",
       "needsInterop": false
     }
   },

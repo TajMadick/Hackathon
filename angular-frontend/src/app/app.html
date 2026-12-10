@@ -1,55 +1,42 @@
-<main class="page-shell">
-  <section class="workspace" aria-labelledby="page-title">
-    <div class="intro">
-      <h1>Steuerung</h1>
-      <span>Rutschpartie</span>
+<main class="dashboard">
+  <header class="page-header">
+    <h1>Steuerung</h1>
+    <span>Rutschpartie</span>
+  </header>
+
+  <button class="start-button" type="button" (click)="spielzugGestartet()">
+    <span class="play-icon" aria-hidden="true">▶</span>
+    <span>Spielzug starten</span>
+  </button>
+
+  <section class="board-section" aria-labelledby="board-title">
+    <div class="section-heading">
+      <div>
+        <h2 id="board-title">Spielfeld</h2>
+      </div>
     </div>
 
-    <div class="start-action">
-      <button class="start-button" type="button" (click)="spielzugGestartet()" aria-label="Spielzug starten">
-        <span class="start-icon" aria-hidden="true">▶</span>
-        <span class="start-label">Spielzug starten</span>
-      </button>
-    </div>
-
-    <section class="board-card" aria-label="Aktuelles Spielfeld">
-      <div class="board-heading">
-        <div> 
-          <h2>Spielfeld</h2>
-        </div>
-        <div class="counter" [class.counter-active]="activeCount > 0" aria-live="polite">
-          <span class="counter-value">{{ activeCount }}</span><span class="counter-divider">/</span><span>9</span>
-          <span class="counter-label">FELDER</span>
-        </div>
-      </div>
-
-      <div class="board-frame">
-        <div class="grid" role="img" aria-label="3 mal 3 Spielfeld">
-          @for (row of grid; track $index; let rowIndex = $index) {
-            @for (active of row; track $index; let columnIndex = $index) {
-              <div class="cell" [class.cell-active]="active" [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (columnIndex + 1) + (active ? ', markiert' : ', leer')">
-                @if (active) { <span class="cell-x" aria-hidden="true">×</span> }
-              </div>
-            }
-          }
-        </div>
-      </div>
-
-    </section>
-
-    <section class="error-layout" aria-label="Fehlermeldungen">
-      <div class="error-heading">
-        <h2 class="error-header">{{ errorMessage ? 'Fehler' : 'ERROR' }}</h2>
-      </div>
-      <div class="error-frame" [class.error-frame-active]="errorMessage" [attr.role]="errorMessage ? 'alert' : 'status'" aria-live="polite">
-        <div class="error-content">
-          <div class="error-copy">
-            <span class="error-message">{{ errorMessage || 'Keine Fehler' }}</span>
+    <div class="board" role="img" aria-label="Spielfeld mit drei Zeilen und drei Spalten">
+      @for (row of grid; track $index; let rowIndex = $index) {
+        @for (cell of row; track $index; let columnIndex = $index) {
+          <div class="cell" [class.cell-active]="cell" [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (columnIndex + 1) + (cell ? ': markiert' : ': frei')">
+            @if (cell) { <span aria-hidden="true">×</span> }
           </div>
-        </div>
-      </div>
-    </section>
-
+        }
+      }
+    </div>
   </section>
 
+  <section class="error-section" aria-labelledby="error-title">
+    <div class="error-heading">
+      <span class="error-icon" aria-hidden="true">ERROR</span>
+    </div>
+    <div class="error-content" [class.has-error]="errorMessage">
+      @if (errorMessage) {
+        <span class="error-message">{{ errorMessage }}</span>
+      } @else {
+        <span>Derzeit keine Fehlermeldung.</span>
+      }
+    </div>
+  </section>
 </main>
