@@ -69,7 +69,7 @@ public class Robot
     }
 
 
-    public void MakeMove(int x, int y)
+    public void MakeMove(int row, int col)
     {
         OpenClaw();
         
@@ -84,7 +84,7 @@ public class Robot
         GetBlock();
         
         
-        DropOffBlock(x, y);
+        DropOffBlock(row, col);
         
         
         PressClock();

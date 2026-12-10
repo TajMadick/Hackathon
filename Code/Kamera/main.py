@@ -29,12 +29,12 @@ def evaluate(mask):
 
 
 def generateMask(frame):
-    lower = np.array([0, 0, 160])
-    upper = np.array([60, 60, 255])
+    lower = np.array([0, 0, 150])
+    upper = np.array([80, 80, 255])
 
     mask = cv2.inRange(frame, lower, upper)
 
-    # cv2.imshow("Farbmaske", mask)
+    cv2.imshow("Farbmaske", mask)
     # cv2.waitKey(0)
 
     return mask

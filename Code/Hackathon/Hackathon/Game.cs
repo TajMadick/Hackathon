@@ -92,7 +92,7 @@ class Game
         // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
         var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
         //// Arm sollte InvalidOperationException machen wenn Hardware ned geht
-        _robot.MakeMove(perfectMove.Row, perfectMove.Col);
+        _robot.MakeMove(perfectMove.Col, perfectMove.Row);
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         return GetGrid();
     }

@@ -3,17 +3,9 @@
     <h1 id="game-title">Spielfeld</h1>
     <p class="team-name">Rutschpartie</p>
 
-    @if (hasThreeInARow(); as result) {
+    @if (hasThreeInARow()) {
       <p class="game-status">
-        <strong>
-        @if (weWon) {
-          Rutschpartie hat gewonnen
-        }
-        @else
-        {
-          Gegner hat gewonnen
-        }
-        </strong>
+        <strong>{{ weWon() ? 'Rutschpartie hat gewonnen' : 'Gegner hat gewonnen' }}</strong>
       </p>
     } @else {
       <p class="turn-status">
@@ -22,37 +14,55 @@
     }
 
     <div class="game-grid" role="grid" aria-label="3 mal 3 Spielfeld">
-      @for (row of grid(); track $index) {
+      @for (row of grid(); track $index; let rowIndex = $index) {
         <div class="game-row" role="row">
-          @for (col of row; track $index) {
-            <div class="game-cell" role="gridcell" [attr.aria-label]="col ? 'Markiert' : 'Leer'">
+          @for (col of row; track $index; let colIndex = $index) {
+            <button class="game-cell" type="button" role="gridcell"
+              [class.selectable]="selectionEnabled()"
+              [class.selected]="selectedCell()?.row === rowIndex && selectedCell()?.col === colIndex"
+              [disabled]="!selectionEnabled() || resetting() || customMovePending()"
+              [attr.aria-selected]="selectionEnabled() ? selectedCell()?.row === rowIndex && selectedCell()?.col === colIndex : null"
+              [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (colIndex + 1) + (col ? ', markiert' : ', leer')"
+              (click)="onSelectCell(rowIndex, colIndex)">
               @if (col) {
                 <span class="marker" aria-hidden="true"></span>
               }
-            </div>
+            </button>
           }
         </div>
       }
     </div>
 
+    <label class="selection-toggle">
+      <input type="checkbox" role="switch" [checked]="selectionEnabled()" [disabled]="resetting() || customMovePending()" (change)="onToggleSelection()">
+      <span class="toggle-track" aria-hidden="true"></span>
+      <span>Züge manuell auswählen</span>
+    </label>
+
     <div class="game-actions">
-      <button class="action-button" type="button" [disabled]="resetting()" (click)="onAction()">Spielzug starten</button>
-      <button class="reset-button" type="button" [disabled]="resetting()" (click)="onReset()">Spielfeld zurücksetzen</button>
+      <button class="action-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onAction()">Spielzug starten</button>
+      @if (selectionEnabled()) {
+        <button class="confirm-button" type="button" [disabled]="!selectedCell() || resetting() || customMovePending()" (click)="onConfirmSelection()">Auswahl bestätigen</button>
+      }
+      <button class="reset-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onReset()">Spielfeld zurücksetzen</button>
     </div>
 
   </main>
 
-  @if (statusErrorGrid()) {
+  @if (moveError() || gridError() || robotErrors().length) {
     <aside class="error-area" aria-labelledby="error-title" role="status" aria-live="polite">
       <h2 id="error-title">ERROR</h2>
-      <p class="error-message">{{ statusErrorGrid() }}</p>
-    </aside>
-  }
-
-  @if (robotError()) {
-    <aside class="error-area" aria-labelledby="error-title" role="status" aria-live="polite">
-      <h2 id="error-title">ERROR</h2>
-      <p class="error-message">{{ robotError() }}</p>
+      <div class="error-list">
+        @if (moveError()) {
+          <p class="error-message">{{ moveError() }}</p>
+        }
+        @if (gridError()) {
+          <p class="error-message">{{ gridError() }}</p>
+        }
+        @for (message of robotErrors(); track message) {
+          <p class="error-message">{{ message }}</p>
+        }
+      </div>
     </aside>
   }
 </div>
