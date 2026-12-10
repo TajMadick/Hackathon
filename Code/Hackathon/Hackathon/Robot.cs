@@ -33,7 +33,7 @@ public class Robot
         _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
         
-        Tests();
+        //Tests();
     }
 
     ~Robot()
