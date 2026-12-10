@@ -262,7 +262,12 @@ public class Robot
 
     public Status GetStatus()
     {
-        return HardwareChecks();
+        if (_status.RobotMovement == RobotMovement.IDLE)
+        {
+            return HardwareChecks();
+        }
+
+        return _status;
     }
 
     public void VictoryDance(
