@@ -62,15 +62,16 @@ app.MapGet("/api/errors/stream", async (
 
     while (await timer.WaitForNextTickAsync(ct))
     {
-        var robotStatus = robot.getStatus();
+        var robotStatus = game.GetRobotStatus();
+        
         if (robotStatus.Bolt_Sensor_Error)
             return Results.Conflict(new { Fehler = "Bolt Sensor abgesteckt" });
 
         if (robotStatus.Component_Sensor_Error)
             return Results.Conflict(new { Fehler = "Component Sensor abgesteckt" });
-        
-        var cameraStatus 
     }
+
+    return Results.Empty;
 });
 
 app.MapGet("/api/makeMove", () =>

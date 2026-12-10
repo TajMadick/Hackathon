@@ -51,6 +51,11 @@ class Game
         }
     }
 
+    public Robot.Status GetRobotStatus()
+    {
+        return _robot.GetStatus();
+    }
+
     public bool[,] GetGrid()
     {
         lock (_gridLock)
