@@ -230,4 +230,3 @@ public static class Algorithmus
         Console.WriteLine("Wins: " + wins);
     }
 }
-
