@@ -1,9 +1,0 @@
-**/.angular/
-**/node_modules/
-**/bin/
-**/obj/
-**/.venv/
-**/.vs/
-**/dist/
-**/__pycache__/
-**/*.Backup.tmp
