@@ -4,7 +4,6 @@ class Game
 {
     private readonly Robot _robot;
     private readonly Camera _camera;
-    private readonly Algorithmus _algo;
     private readonly object _gridLock = new();
     private bool[,]? _grid;
     private string? _cameraError = "Waiting for camera.";
@@ -13,7 +12,6 @@ class Game
     {
         _robot = new Robot();
         _camera = new Camera();
-        _algo = new Algorithmus();
     }
 
     public void StartGame(CancellationToken stoppingToken)
@@ -68,7 +66,7 @@ class Game
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         bool[,] kameraGrid = GetGrid();
         // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
-        var perfectMove = _algo.GetBestPosition(kameraGrid);
+        var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
         //// Arm sollte InvalidOperationException machen wenn Hardware ned geht
         //_robot.Armlogik(perfectMove);
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht

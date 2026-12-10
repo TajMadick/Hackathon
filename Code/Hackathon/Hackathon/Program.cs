@@ -1,6 +1,5 @@
 using Hackathon;
 
-var alg = new Algorithmus();
 //var grid = camera.GetBoard();
 
 //bool[,] inputArray =
@@ -52,6 +51,26 @@ app.MapGet("/api/grid", () =>
         return Results.Problem(detail: ex.Message, statusCode: 500);
     }
 
+});
+
+app.MapGet("/api/errors/stream", async (
+    HttpContext context,
+    CancellationToken ct) =>
+{
+    context.Response.Headers.ContentType = "text/event-stream";
+    using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+    while (await timer.WaitForNextTickAsync(ct))
+    {
+        var robotStatus = robot.getStatus();
+        if (robotStatus.Bolt_Sensor_Error)
+            return Results.Conflict(new { Fehler = "Bolt Sensor abgesteckt" });
+
+        if (robotStatus.Component_Sensor_Error)
+            return Results.Conflict(new { Fehler = "Component Sensor abgesteckt" });
+        
+        var cameraStatus 
+    }
 });
 
 app.MapGet("/api/makeMove", () =>
