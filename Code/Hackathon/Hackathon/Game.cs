@@ -84,8 +84,8 @@ class Game
     {
         bool[,] kameraGrid =
         {
-            { true, false, false },
-            { false, true, false },
+            { true, true, false },
+            { false, true, true },
             { true, false, false },
         };
         
