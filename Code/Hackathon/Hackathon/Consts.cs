@@ -25,6 +25,11 @@ public static class Consts
     
     public static readonly Pose POSE_ISOLATED_BLOCK = new(0.20877534460787034,0.04812153934008929,0.02369904955676412,0,Math.PI,0.6108652);
 
+    // Zero-based (row, column). Record absolute joint angles in radians on this station.
+    // First point: actual posture after the 100 mm pickup lift. Last: above the field
+    // at POSE_FIRST_TILE.Z. Include all intermediate points needed in both directions.
+    public static readonly Dictionary<(int Row, int Col), JointVector[]> PlacementRoutes = new();
+
     // Distance to go down to a tile
     public static readonly double DISTANCE_BLOCK = 0.035;
 

@@ -22,15 +22,24 @@ namespace Hackathon;
 public class Robot
 {
     private readonly RobotClient _robotClient;
-    private Status _status;
-    private readonly Lock _status_lock = new Lock();
+    private volatile RobotMovement _movement = RobotMovement.IDLE;
+
+    private const int BoltStrokeTimeoutMs = 1500;
+    private const int BoltPollIntervalMs = 20;
+    private const int RetractedInput = 4;
+    private const int ExtendedInput = 5;
+    private volatile string? _boltFault;
+
+    private const double PlacementJointSpeed = 0.25; // rad/s
+    private const double PlacementJointAcceleration = 0.5; // rad/s²
+    private const double PlacementLinearSpeed = 0.05; // m/s
+    private const double PlacementLinearAcceleration = 0.2; // m/s²
 
     public Robot()
     {
         _robotClient = new RobotClient(Consts.ROBOT_IP);
         _robotClient.Connect(RobotClientType.PrimaryClient);
 
-        _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
         
         //Tests();
@@ -66,20 +75,18 @@ public class Robot
     public struct Status
     {
         public bool no_Error { get; set; }
-        public bool Bolt_Sensor_Error { get; set; }
+        public string? BoltError { get; set; }
         public bool Component_Sensor_Error { get; set; }
         
         public RobotMovement RobotMovement { get; set; }
     }
 
 
-    private bool isAllowed()
-    {
-        return HardwareChecks().no_Error;
-    }
-    
     public void MakeMove(int row, int col)
     {
+        if (!Consts.PlacementRoutes.TryGetValue((row, col), out var route) || route.Length < 2)
+            throw new InvalidOperationException($"Placement route for row {row}, column {col} has not been taught.");
+
         PushBlock();
         
         OpenClaw();
@@ -93,22 +100,52 @@ public class Robot
         
         GetBlock();
         
-        DropOffBlock(row, col);
+        DropOffBlock(row, col, route);
         
         PressClock();
     }
 
-    private void DropOffBlock(int x, int y)
+    private void DropOffBlock(int row, int col, JointVector[] route)
     {
-        MoveToIndex(x, y);
-        
-        MoveZ(-Consts.DISTANCE_BLOCK);
-        
+        RequireJointPosition(route[0]);
+        for (int i = 1; i < route.Length; i++)
+            MovePlacementJoint(route[i]);
+
+        var hover = _robotClient.GetPose();
+        var expected = FieldPose(row, col);
+        const double positionTolerance = 0.003; // metres
+        if (Math.Abs(hover.X - expected.X) > positionTolerance ||
+            Math.Abs(hover.Y - expected.Y) > positionTolerance ||
+            Math.Abs(hover.Z - expected.Z) > positionTolerance)
+            throw new InvalidOperationException("The taught placement route ends outside the field approach.");
+
+        var drop = new Pose(hover.X, hover.Y, expected.Z - Consts.DISTANCE_BLOCK,
+            hover.RX, hover.RY, hover.RZ);
+        MoveLinear(drop);
         OpenClaw();
-        
-        MoveZ(Consts.DISTANCE_BLOCK);
+        MoveLinear(hover);
+
+        RequireJointPosition(route[^1]);
+        for (int i = route.Length - 2; i >= 0; i--)
+            MovePlacementJoint(route[i]);
     }
-    
+
+    private void RequireJointPosition(JointVector expected)
+    {
+        var actual = _robotClient.GetJointPositions();
+        const double tolerance = 0.02; // radians, without wrapping to another revolution
+        if (Math.Abs(actual.A - expected.A) > tolerance || Math.Abs(actual.B - expected.B) > tolerance ||
+            Math.Abs(actual.C - expected.C) > tolerance || Math.Abs(actual.D - expected.D) > tolerance ||
+            Math.Abs(actual.E - expected.E) > tolerance || Math.Abs(actual.F - expected.F) > tolerance)
+            throw new InvalidOperationException("Robot joints differ from the taught placement route.");
+    }
+
+    private void MovePlacementJoint(JointVector target) => RunMotion(() =>
+        _robotClient.MoveJ(target, PlacementJointAcceleration, PlacementJointSpeed, blocking: true));
+
+    private void MoveLinear(Pose target) => RunMotion(() =>
+        _robotClient.MoveL(target, PlacementLinearAcceleration, PlacementLinearSpeed, blocking: true));
+
     private void GetBlock()
     {
         Pose top = new Pose(Consts.POSE_ISOLATED_BLOCK.X, Consts.POSE_ISOLATED_BLOCK.Y, Consts.POSE_ISOLATED_BLOCK.Z, Consts.POSE_ISOLATED_BLOCK.RX, Consts.POSE_ISOLATED_BLOCK.RY, Consts.POSE_ISOLATED_BLOCK.RZ);
@@ -119,14 +156,16 @@ public class Robot
 
         CloseClaw();
 
-        MoveZ(0.1);
+        var lifted = _robotClient.GetPose();
+        lifted.Z += 0.1;
+        MoveLinear(lifted);
     }
-    
+
     private void PressClock()
     {
         Move(Consts.POSE_CLOCK);
 
-        _status.RobotMovement = RobotMovement.PRESS_CLOCK;
+        _movement = RobotMovement.PRESS_CLOCK;
         
         MoveZ(-0.01);
         MoveZ(0.01);
@@ -140,141 +179,143 @@ public class Robot
         Move(newPos);
     }
 
-    private void Move(Pose pose)
+    private void Move(Pose pose) => RunMotion(() =>
+        _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED, blocking: true));
+
+    private void RunMotion(Action command)
     {
         if (!HardwareChecks().no_Error)
         {
             throw new InvalidOperationException("Stopped Robot! Hardware is not fully operational!");
         }
         
-        _status.RobotMovement = RobotMovement.MOVING;
+        _movement = RobotMovement.MOVING;
         
-        _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED);
-        
-        _status.RobotMovement = RobotMovement.IDLE;
+        try
+        {
+            command();
+        }
+        finally
+        {
+            _movement = RobotMovement.IDLE;
+        }
     }
 
     // Move to a specified Index on the Grid. Top Left is 0/0
-    private void MoveToIndex(int row, int col)
-    {
-        Move(
-            new Pose(Consts.POSE_FIRST_TILE.X - Consts.DISTANCE_TILES * col, Consts.POSE_FIRST_TILE.Y + Consts.DISTANCE_TILES * row, Consts.POSE_FIRST_TILE.Z, Consts.POSE_FIRST_TILE.RX, Consts.POSE_FIRST_TILE.RY,
-                Consts.POSE_FIRST_TILE.RZ));
-    }
+    private static Pose FieldPose(int row, int col) =>
+        new(Consts.POSE_FIRST_TILE.X - Consts.DISTANCE_TILES * col,
+            Consts.POSE_FIRST_TILE.Y + Consts.DISTANCE_TILES * row, Consts.POSE_FIRST_TILE.Z,
+            Consts.POSE_FIRST_TILE.RX, Consts.POSE_FIRST_TILE.RY, Consts.POSE_FIRST_TILE.RZ);
+
+    private void MoveToIndex(int row, int col) => Move(FieldPose(row, col));
 
     // Close the Claw of the Robot
     private void CloseClaw()
     {
-        _status.RobotMovement = RobotMovement.CLOSING_CLAW;
+        _movement = RobotMovement.CLOSING_CLAW;
         
         _robotClient.SetDigitalOutput(2, false);
         _robotClient.SetDigitalOutput(3, true);
         
-        _status.RobotMovement = RobotMovement.IDLE;
+        _movement = RobotMovement.IDLE;
     }
 
     // Open the Claw of the Robot
     private void OpenClaw()
     {
-        _status.RobotMovement = RobotMovement.OPENENG_CLAW;
+        _movement = RobotMovement.OPENENG_CLAW;
         
         _robotClient.SetDigitalOutput(3, false);
         _robotClient.SetDigitalOutput(2, true);
 
-        _status.RobotMovement = RobotMovement.IDLE;
+        _movement = RobotMovement.IDLE;
     }
 
-    // Pull back the Bolt for Piece separation
-    private void RetractBolt()
+    private static string? BoltInputError(bool[] inputs, bool travelling)
     {
-        _status.RobotMovement = RobotMovement.RETRACTING_BOLT;
-        
-        _robotClient.SetDigitalOutput(0, false);
-        _robotClient.SetDigitalOutput(1, true);
-
-        Thread.Sleep(200);
-        
-        _status.RobotMovement = RobotMovement.IDLE;
+        if (inputs[RetractedInput] && inputs[ExtendedInput])
+            return "Conflicting bolt sensors: DI4 (retracted) and DI5 (extended) are both active.";
+        if (!travelling && !inputs[RetractedInput] && !inputs[ExtendedInput])
+            return "Bolt position unknown: neither DI4 (retracted) nor DI5 (extended) is active.";
+        return null;
     }
 
-    // Extend the Bolt for Piece separation
-    private void ExtendBolt()
+    private void MoveBolt(bool extend)
     {
-        _status.RobotMovement = RobotMovement.EXTENDING_BOLT;
-        
-        _robotClient.SetDigitalOutput(1, false);
-        _robotClient.SetDigitalOutput(0, true);
+        _movement = extend ? RobotMovement.EXTENDING_BOLT : RobotMovement.RETRACTING_BOLT;
+        int targetInput = extend ? ExtendedInput : RetractedInput;
+        int activeOutput = extend ? 0 : 1;
 
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        while (!_robotClient.DigitalInputs[5] && sw.ElapsedMilliseconds < 1500)
+        _robotClient.SetDigitalOutput(1 - activeOutput, false);
+        try
         {
-            Thread.Sleep(20);
-        } 
-        
-        _status.RobotMovement = RobotMovement.IDLE;
-    }
-
-    private void PushBlock()
-    {
-        if (!isAllowed())
-        {
-            throw new InvalidOperationException("Hardware Error!");
-        }
-        
-        if (_robotClient.DigitalInputs[6]) return;
-        
-        while (true)
-        {
-            if (!isAllowed()) throw new InvalidOperationException("Could not Extend the Bolt! Check the Sensors");
-            
-            if (_robotClient.DigitalInputs[4])
+            _robotClient.SetDigitalOutput(activeOutput, true);
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            while (timer.ElapsedMilliseconds < BoltStrokeTimeoutMs)
             {
-                ExtendBolt();
+                var inputs = _robotClient.DigitalInputs;
+                if (BoltInputError(inputs, travelling: true) is { } fault)
+                    throw new InvalidOperationException(fault);
+                if (inputs[6] == inputs[7])
+                    throw new InvalidOperationException("Component sensor signals DI6 and DI7 are inconsistent.");
+                if (inputs[targetInput]) return;
+
+                Thread.Sleep(BoltPollIntervalMs);
             }
 
-            if (_robotClient.DigitalInputs[5])
-            {
-                RetractBolt();
-                return;
-            }
+            _boltFault = extend
+                ? $"Extension timed out waiting for DI5 (extended) after {BoltStrokeTimeoutMs} ms."
+                : $"Retraction timed out waiting for DI4 (retracted) after {BoltStrokeTimeoutMs} ms.";
+            throw new InvalidOperationException(_boltFault);
+        }
+        catch
+        {
+            _robotClient.SetDigitalOutput(activeOutput, false);
+            throw;
         }
     }
-    
+
+    private void PushBlock(bool skipIfPartReady = true)
+    {
+        var inputs = _robotClient.DigitalInputs;
+        if (BoltInputError(inputs, travelling: false) is { } fault)
+            throw new InvalidOperationException(_boltFault ?? fault);
+        if (inputs[6] == inputs[7])
+            throw new InvalidOperationException("Component sensor signals DI6 and DI7 are inconsistent.");
+
+        bool startAtHome = inputs[RetractedInput];
+        _boltFault = null;
+        if (skipIfPartReady && inputs[6] && startAtHome) return;
+
+        try
+        {
+            if (startAtHome) MoveBolt(extend: true);
+            // Returning from extension confirms DI5 was observed, even if its pulse has ended.
+            MoveBolt(extend: false);
+        }
+        finally
+        {
+            _movement = RobotMovement.IDLE;
+        }
+    }
+
     public Status HardwareChecks()
     {
-        lock (_status_lock)
+        var movement = _movement;
+        bool[] inputs = _robotClient.DigitalInputs;
+        bool travelling = movement is RobotMovement.EXTENDING_BOLT or RobotMovement.RETRACTING_BOLT;
+        string? boltError = _boltFault ?? BoltInputError(inputs, travelling);
+        bool componentError = inputs[6] == inputs[7];
+        return new Status
         {
-            bool[] inputs = _robotClient.DigitalInputs;
-            
-            _status.no_Error = false;
-            _status.Bolt_Sensor_Error = false;
-            _status.Component_Sensor_Error = false;
-        
-            if (inputs[4] == inputs[5] && (_status.RobotMovement != RobotMovement.EXTENDING_BOLT) && (_status.RobotMovement != RobotMovement.RETRACTING_BOLT))
-            {
-                _status.Bolt_Sensor_Error = true;
-            }
-
-            if (inputs[6] == inputs[7])
-            {
-                _status.Component_Sensor_Error = true;
-            }
-
-            _status.no_Error = !((_status.Component_Sensor_Error) | (_status.Bolt_Sensor_Error));
-
-            return _status;
-        }
+            RobotMovement = movement,
+            BoltError = boltError,
+            Component_Sensor_Error = componentError,
+            no_Error = boltError is null && !componentError
+        };
     }
 
-    public Status GetStatus()
-    {
-        if (_status.RobotMovement == RobotMovement.IDLE)
-        {
-            return HardwareChecks();
-        }
-
-        return _status;
-    }
+    public Status GetStatus() => HardwareChecks();
 
     public void VictoryDance(
         RobotClient robotClient,
@@ -406,19 +447,9 @@ public class Robot
         
         while (true)
         {
-            //if (!HardwareChecks().no_Error) throw new InvalidOperationException();
-            
-            if (_robotClient.DigitalInputs[4])
-            {
-                ExtendBolt();
-            }
-
-            if (_robotClient.DigitalInputs[5])
-            {
-                RetractBolt();
-            }
+            PushBlock(skipIfPartReady: false);
         }
-        
+
         //StackBlocks(arr);
         
 

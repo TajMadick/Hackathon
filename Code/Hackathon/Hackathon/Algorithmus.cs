@@ -42,7 +42,7 @@ public static class Algorithmus
         return !lost;
     }
 
-    static bool HasLost(bool[,] grid)
+    internal static bool HasLost(bool[,] grid)
     {
         for (int i = 0; i < 3; i++)
         {

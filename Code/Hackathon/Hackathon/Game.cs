@@ -6,8 +6,8 @@ class Game
     private readonly Camera _camera;
     private readonly object _gridLock = new();
     private bool[,]? _grid;
-    private int _lastObservedBlockCount;
-    private List<Algorithmus.Pos2D> ourBlocksPlaced = new List<Algorithmus.Pos2D>();
+    private readonly object _captureLock = new();
+    private readonly SemaphoreSlim _turn = new(1, 1);
     private string? _cameraError = "Waiting for camera.";
 
     public Game()
@@ -27,29 +27,11 @@ class Game
         {
             try
             {
-                var grid = _camera.GetGrid();
-                if (grid.GetLength(0) != 3 || grid.GetLength(1) != 3)
-                    throw new InvalidOperationException("Camera returned an invalid 3x3 grid.");
-
-                int blockCount = 0;
-                foreach (bool cell in grid)
-                    if (cell) blockCount++;
-
-                lock (_gridLock)
-                {
-                    if (_grid is null || blockCount > _lastObservedBlockCount)
-                        _grid = (bool[,])grid.Clone();
-                    _lastObservedBlockCount = blockCount;
-                    _cameraError = null;
-                }
+                CaptureGrid();
             }
-            catch (Exception ex)
+            catch (CameraUnavailableException)
             {
-
-                lock (_gridLock)
-                {
-                    _cameraError = $"Camera unavailable: {ex.Message}";
-                }
+                // CaptureGrid stores the fault for the HMI. Retry on the next poll.
             }
 
             try
@@ -59,6 +41,34 @@ class Game
             catch (OperationCanceledException)
             {
                 break;
+            }
+        }
+    }
+
+    private bool[,] CaptureGrid()
+    {
+        lock (_captureLock)
+        {
+            try
+            {
+                var grid = _camera.GetGrid();
+                if (grid.GetLength(0) != 3 || grid.GetLength(1) != 3)
+                    throw new InvalidOperationException("Camera returned an invalid 3x3 grid.");
+
+                lock (_gridLock)
+                {
+                    _grid = grid;
+                    _cameraError = null;
+                    return (bool[,])grid.Clone();
+                }
+            }
+            catch (Exception ex)
+            {
+                lock (_gridLock)
+                {
+                    _cameraError = $"Camera unavailable: {ex.Message}";
+                    throw new CameraUnavailableException(_cameraError);
+                }
             }
         }
     }
@@ -77,27 +87,46 @@ class Game
         }
     }
 
-    public void ResetGrid()
+    public bool TryResetGrid()
     {
-        lock (_gridLock)
+        if (!_turn.Wait(0)) return false;
+        try
         {
-            _grid = new bool[3, 3];
-            ourBlocksPlaced.Clear();
+            lock (_captureLock)
+            lock (_gridLock)
+                _grid = new bool[3, 3];
+            return true;
+        }
+        finally
+        {
+            _turn.Release();
         }
     }
 
-    public void MakePerfectMove()
+    public void MakeMove(Algorithmus.Pos2D? requested = null)
     {
-        bool[,] kameraGrid = GetGrid();
-        var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
-        _robot.MakeMove(perfectMove.Row, perfectMove.Col);
-        ourBlocksPlaced.Add(perfectMove);
-    }
+        if (!_turn.Wait(0))
+            throw new InvalidOperationException("A robot move is already in progress.");
 
-    public void MakeCustomMove(Algorithmus.Pos2D newMove)
-    {
-        _robot.MakeMove(newMove.Row, newMove.Col);
-        ourBlocksPlaced.Add(newMove);
+        try
+        {
+            if (requested is { } cell && (cell.Row is < 0 or > 2 || cell.Col is < 0 or > 2))
+                throw new ArgumentOutOfRangeException(nameof(requested), "Choose a cell on the board.");
+
+            var grid = CaptureGrid();
+            if (Algorithmus.HasLost(grid))
+                throw new InvalidOperationException("The game has already ended.");
+
+            var target = requested ?? Algorithmus.GetBestPosition(grid);
+            if (grid[target.Row, target.Col])
+                throw new InvalidOperationException("The selected cell is occupied.");
+
+            _robot.MakeMove(target.Row, target.Col);
+        }
+        finally
+        {
+            _turn.Release();
+        }
     }
 }
 

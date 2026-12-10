@@ -53,44 +53,26 @@ app.MapGet("/api/grid", () =>
 
 app.MapPost("/api/grid/reset", () =>
 {
-    game.ResetGrid();
-    return Results.NoContent();
+    return game.TryResetGrid()
+        ? Results.NoContent()
+        : Results.Conflict(new { Fehler = "A robot move is already in progress." });
 });
 
-app.MapGet("/api/roboErrors/stream", async (
-    HttpContext context,
-    CancellationToken ct) =>
+app.MapGet("/api/roboErrors", (HttpResponse response) =>
 {
-    context.Response.Headers.ContentType = "text/event-stream";
-    using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-
-    while (await timer.WaitForNextTickAsync(ct))
-    {
-        var robotStatus = game.GetRobotStatus();
-
-        if (robotStatus.Bolt_Sensor_Error)
-        {
-            await context.Response.WriteAsync(
-                "event: backend-error\ndata: {\"Fehler\":\"Bolt Sensor abgesteckt\"}\n\n", ct);
-            await context.Response.Body.FlushAsync(ct);
-        }
-
-        if (robotStatus.Component_Sensor_Error)
-        {
-            await context.Response.WriteAsync(
-                "event: backend-error\ndata: {\"Fehler\":\"Component Sensor abgesteckt\"}\n\n", ct);
-            await context.Response.Body.FlushAsync(ct); 
-        }
-    }
-
-    return Results.Empty;
+    response.Headers.CacheControl = "no-store";
+    var status = game.GetRobotStatus();
+    var errors = new List<string>(2);
+    if (status.BoltError is { } boltError) errors.Add(boltError);
+    if (status.Component_Sensor_Error) errors.Add("Component Sensor abgesteckt");
+    return errors;
 });
 
 app.MapGet("/api/makeMove", () =>
 {
     try
     {
-        game.MakePerfectMove();
+        game.MakeMove();
 
         return Results.Ok();
     }
@@ -119,7 +101,7 @@ app.MapGet("/api/makeCustomMove", (int row, int col) =>
 {
     try
     {
-        game.MakeCustomMove(new Algorithmus.Pos2D(row, col));
+        game.MakeMove(new Algorithmus.Pos2D(row, col));
         return Results.Ok();
     }
     catch (ArgumentException ex)

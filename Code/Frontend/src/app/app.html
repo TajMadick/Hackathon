@@ -20,7 +20,7 @@
             <button class="game-cell" type="button" role="gridcell"
               [class.selectable]="selectionEnabled()"
               [class.selected]="selectedCell()?.row === rowIndex && selectedCell()?.col === colIndex"
-              [disabled]="!selectionEnabled() || resetting() || customMovePending()"
+              [disabled]="!selectionEnabled() || col || hasThreeInARow() || resetting() || movePending()"
               [attr.aria-selected]="selectionEnabled() ? selectedCell()?.row === rowIndex && selectedCell()?.col === colIndex : null"
               [attr.aria-label]="'Zeile ' + (rowIndex + 1) + ', Spalte ' + (colIndex + 1) + (col ? ', markiert' : ', leer')"
               (click)="onSelectCell(rowIndex, colIndex)">
@@ -34,18 +34,18 @@
     </div>
 
     <label class="selection-toggle">
-      <input type="checkbox" role="switch" [checked]="selectionEnabled()" [disabled]="resetting() || customMovePending()" (change)="onToggleSelection()">
+      <input type="checkbox" role="switch" [checked]="selectionEnabled()" [disabled]="resetting() || movePending()" (change)="onToggleSelection()">
       <span class="toggle-track" aria-hidden="true"></span>
       <span>Züge manuell auswählen</span>
     </label>
 
     <div class="game-actions">
-      <button class="action-button" type="button" [disabled]="hasThreeInARow() || resetting() || customMovePending()" (click)="onAction()">Spielzug starten</button>
+      <button class="action-button" type="button" [disabled]="hasThreeInARow() || resetting() || movePending()" (click)="onAction()">Spielzug starten</button>
       @if (selectionEnabled()) {
-        <button class="confirm-button" type="button" [disabled]="!selectedCell() || resetting() || customMovePending()" (click)="onConfirmSelection()">Auswahl bestätigen</button>
+        <button class="confirm-button" type="button" [disabled]="!selectedCell() || hasThreeInARow() || resetting() || movePending()" (click)="onConfirmSelection()">Auswahl bestätigen</button>
       }
-      <button class="reset-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onReset()">Spielfeld zurücksetzen</button>
-      <button class="toggle-player-button" type="button" [disabled]="hasThreeInARow() || customMovePending()" (click)="toggleTurn()">Spieler wechseln</button>
+      <button class="reset-button" type="button" [disabled]="resetting() || movePending()" (click)="onReset()">Spielfeld zurücksetzen</button>
+      <button class="toggle-player-button" type="button" [disabled]="hasThreeInARow() || movePending()" (click)="toggleTurn()">Spieler wechseln</button>
     </div>
 
   </main>
