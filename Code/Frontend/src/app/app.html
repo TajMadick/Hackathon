@@ -50,17 +50,11 @@
 
   </main>
 
-  @if (moveError() || gridError() || robotErrors().length) {
+  @if (errors().length) {
     <aside class="error-area" aria-labelledby="error-title" role="status" aria-live="polite">
-      <h2 id="error-title">ERROR</h2>
+      <h2 id="error-title">Störungen</h2>
       <div class="error-list">
-        @if (moveError()) {
-          <p class="error-message">{{ moveError() }}</p>
-        }
-        @if (gridError()) {
-          <p class="error-message">{{ gridError() }}</p>
-        }
-        @for (message of robotErrors(); track message) {
+        @for (message of errors(); track message) {
           <p class="error-message">{{ message }}</p>
         }
       </div>

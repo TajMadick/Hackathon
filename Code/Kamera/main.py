@@ -4,41 +4,14 @@ from threading import Lock
 
 import cv2
 import depthai as dai
-import numpy as np
+
+from board_detection import evaluate, generateMask
 
 _pipeline = None
 _queue = None
 _camera_lock = Lock()
 _FRAME_TIMEOUT = timedelta(seconds=3)
 
-def evaluate(mask):
-    grid = np.zeros((3, 3), dtype=bool)
-
-    xs = [240, 320, 400]
-    ys = [105, 185, 265]
-
-    for row, y in enumerate(ys):
-        for col, x in enumerate(xs):
-            grid[row, col] = mask[y, x] == 255
-
-    return grid
-
-# 240, 105  | 320, 105  | 400, 105
-# 240, 185  | 320, 185  | 400, 185
-# 240, 265  | 320, 265  | 400, 265 
-
-
-def generateMask(frame):
-    lower = np.array([0, 0, 150])
-    upper = np.array([80, 80, 255])
-
-    mask = cv2.inRange(frame, lower, upper)
-
-    # cv2.imshow("Farbmaske", mask)
-    # cv2.waitKey(0)
-
-    return mask
-    
 
 def _next_frame(queue):
     frame = queue.get(_FRAME_TIMEOUT)
@@ -60,13 +33,18 @@ def _reset_camera():
             pass
 
 
-def takePicture(queue):
+def takePicture(queue, *, show_mask=False):
     frame = _next_frame(queue).getCvFrame()
-    mask = generateMask(frame)
-    return evaluate(mask)
+    if frame.ndim != 3 or frame.shape[2] != 3:
+        raise ValueError("Board detection requires a three-channel BGR camera frame.")
+    if show_mask:
+        mask = generateMask(frame)
+        cv2.imshow("Farbmaske", mask)
+        return evaluate(mask)
+    return evaluate(frame)
 
 
-def getBoard():
+def getBoard(*, show_mask=False):
     global _pipeline, _queue
 
     with _camera_lock:
@@ -86,7 +64,7 @@ def getBoard():
                 for _ in range(60):
                     _next_frame(_queue)
 
-            return takePicture(_queue).tolist()
+            return takePicture(_queue, show_mask=show_mask).tolist()
         except Exception:
             _reset_camera()
             raise

@@ -1,8 +1,11 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, interval, map, Observable } from 'rxjs';
+import { finalize, interval, map, Observable, tap } from 'rxjs';
+import { describeFault, requestError } from './error-messages';
 import { BASE_PATH, HackathonService } from './swagger';
+
+const actionErrorDurationMs = 12_000;
 
 const emptyGrid: boolean[][] = [
   [false, false, false],
@@ -16,16 +19,6 @@ function isGrid(value: unknown): value is boolean[][] {
   );
 }
 
-function errorMessage(error: unknown): string {
-  if (!error) return '';
-  if (!(error instanceof HttpErrorResponse)) {
-    return error instanceof Error ? error.message : 'Unknown backend error.';
-  }
-
-  const detail = error.error?.detail ?? error.error?.fehler ?? error.error?.Fehler;
-  return detail ? `HTTP ${error.status}: ${detail}` : error.message;
-}
-
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
@@ -36,32 +29,61 @@ export class App {
   private readonly http = inject(HttpClient);
   private readonly apiRoot = inject(BASE_PATH);
   private readonly displayedGrid = signal<boolean[][]>(emptyGrid);
-  protected readonly moveError = signal('');
+  private readonly actionError = signal<ReturnType<typeof requestError> | null>(null);
+  private actionErrorTimer?: ReturnType<typeof setTimeout>;
+  private readonly gridError = signal('');
+  private readonly robotStatusError = signal('');
+  private readonly sensorErrors = signal<string[]>([]);
   protected readonly resetting = signal(false);
   protected readonly selectionEnabled = signal(false);
   protected readonly selectedCell = signal<{ row: number; col: number } | null>(null);
   protected readonly movePending = signal(false);
 
   private readonly robotErrorRef = rxResource({
-    stream: () => this.http.get<string[]>(`${this.apiRoot}/api/roboErrors`),
-  });
-  protected readonly robotErrors = computed(() => {
-    const error = this.robotErrorRef.error();
-    if (error) return [errorMessage(error)];
-    return this.robotErrorRef.value() ?? [];
+    stream: () => this.http.get<string[]>(`${this.apiRoot}/api/roboErrors`).pipe(
+      map(faults => {
+        if (!Array.isArray(faults) || !faults.every(fault => typeof fault === 'string')) {
+          throw new Error('Der Server hat eine ungültige Liste von Sensorstörungen gesendet.');
+        }
+        return faults.map(describeFault);
+      }),
+      tap({
+        next: faults => {
+          this.sensorErrors.set(faults);
+          this.robotStatusError.set('');
+        },
+        error: error => this.robotStatusError.set(requestError(error, 'Roboterstatus').message),
+      }),
+    ),
   });
 
-  protected readonly gridRef = rxResource<boolean[][], number>({
+  private readonly gridRef = rxResource<boolean[][], number>({
     params: signal(0),
-    stream: () => this.service.apiGridGet().pipe(map((value: unknown) => {
-      if (!isGrid(value)) throw new Error('Backend returned an invalid 3×3 grid.');
-      if (!this.resetting()) this.displayedGrid.set(value);
-      return value;
-    })),
+    stream: () => this.service.apiGridGet().pipe(
+      map((value: unknown) => {
+        if (!isGrid(value)) throw new Error('Der Server hat ein ungültiges Spielfeld gesendet.');
+        return value;
+      }),
+      tap({
+        next: grid => {
+          if (!this.resetting()) this.displayedGrid.set(grid);
+          this.gridError.set('');
+        },
+        error: error => this.gridError.set(requestError(error, 'Spielfeld').message),
+      }),
+    ),
+  });
+
+  protected readonly errors = computed(() => {
+    const action = this.actionError();
+    const statusError = this.robotStatusError();
+    const sensors = this.sensorErrors()
+      .filter(fault => fault !== action?.detail)
+      .map(fault => statusError ? `Zuletzt gemeldet: ${fault}` : fault);
+    return [action?.message, this.gridError(), statusError, ...sensors].filter(Boolean);
   });
 
   protected readonly grid = this.displayedGrid;
-  protected readonly gridError = computed(() => errorMessage(this.gridRef.error()));
 
   protected readonly isMyTurn = signal(true);
   protected readonly hasThreeInARow = computed(() => {
@@ -89,21 +111,33 @@ export class App {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.actionErrorTimer));
     interval(2000).pipe(takeUntilDestroyed()).subscribe(() => {
       if (!this.resetting() && !this.gridRef.isLoading()) this.gridRef.reload();
       if (!this.robotErrorRef.isLoading()) this.robotErrorRef.reload();
     });
   }
 
+  private showActionError(error: unknown, operation: 'Spielzug' | 'Zurücksetzen'): void {
+    clearTimeout(this.actionErrorTimer);
+    this.actionError.set(requestError(error, operation));
+    this.actionErrorTimer = setTimeout(() => this.actionError.set(null), actionErrorDurationMs);
+  }
+
+  private clearActionError(): void {
+    clearTimeout(this.actionErrorTimer);
+    this.actionError.set(null);
+  }
+
   private submitMove(request: Observable<unknown>): void {
     this.movePending.set(true);
-    this.moveError.set('');
     request.pipe(finalize(() => this.movePending.set(false))).subscribe({
       next: () => {
+        this.clearActionError();
         this.selectedCell.set(null);
         this.gridRef.reload();
       },
-      error: error => this.moveError.set(errorMessage(error)),
+      error: error => this.showActionError(error, 'Spielzug'),
     });
   }
 
@@ -119,14 +153,14 @@ export class App {
       next: () => {
         this.displayedGrid.set(emptyGrid);
         this.selectedCell.set(null);
-        this.moveError.set('');
+        this.clearActionError();
         this.resetting.set(false);
         this.gridRef.reload();
         this.isMyTurn.set(true);
         this.weWon.set(null);
       },
       error: error => {
-        this.moveError.set(errorMessage(error));
+        this.showActionError(error, 'Zurücksetzen');
         this.resetting.set(false);
       },
     });
