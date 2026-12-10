@@ -150,6 +150,8 @@ public class Robot
         _status.RobotMovement = RobotMovement.MOVING;
         
         _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED);
+        
+        _status.RobotMovement = RobotMovement.IDLE;
     }
 
     // Move to a specified Index on the Grid. Top Left is 0/0
@@ -203,7 +205,11 @@ public class Robot
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
 
-        Thread.Sleep(500);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!_robotClient.DigitalInputs[5] && sw.ElapsedMilliseconds < 1500)
+        {
+            Thread.Sleep(20);
+        } 
         
         _status.RobotMovement = RobotMovement.IDLE;
     }
