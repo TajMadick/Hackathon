@@ -55,7 +55,6 @@
     "XThreadsFramesViewSplitterKey": "0.63844395",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "Merging main",
     "nodejs_package_manager_path": "npm"
   }
 }]]></component>
@@ -116,13 +115,13 @@
         </breakpoint>
         <line-breakpoint enabled="true" type="DotNet Breakpoints">
           <url>file://$PROJECT_DIR$/Algorithmus.cs</url>
-          <line>99</line>
+          <line>101</line>
           <properties documentPath="$PROJECT_DIR$/Algorithmus.cs" containingFunctionPresentation="Method 'GetBestPosition'">
             <startOffsets>
-              <option value="2663" />
+              <option value="2678" />
             </startOffsets>
             <endOffsets>
-              <option value="2704" />
+              <option value="2719" />
             </endOffsets>
           </properties>
           <option name="timeStamp" value="5" />
