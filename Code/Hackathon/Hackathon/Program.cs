@@ -15,15 +15,13 @@ using Hackathon;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AngularDev", policy =>
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod());
-});
+builder.Services.AddCors();
 var app = builder.Build();
-app.UseCors("AngularDev");
+app.UseCors(x => x
+         .AllowAnyMethod()
+         .AllowAnyHeader()
+         .SetIsOriginAllowed(origin => true)
+         .AllowCredentials());
 var game = new Game();
 game.StartGame(app.Lifetime.ApplicationStopping);
 
@@ -51,6 +49,12 @@ app.MapGet("/api/grid", () =>
         return Results.Problem(detail: ex.Message, statusCode: 500);
     }
 
+});
+
+app.MapPost("/api/grid/reset", () =>
+{
+    game.ResetGrid();
+    return Results.NoContent();
 });
 
 app.MapGet("/api/roboErrors/stream", async (
