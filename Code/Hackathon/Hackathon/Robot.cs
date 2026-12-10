@@ -28,7 +28,7 @@ public class Robot
     public Robot()
     {
         _robotClient = new RobotClient("192.168.100.1");
-        _robotClient.Connect(RobotClientType.PrimaryClient);
+        //_robotClient.Connect(RobotClientType.PrimaryClient);
     }
 
     public void Deconstruct()

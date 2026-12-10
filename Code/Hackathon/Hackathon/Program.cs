@@ -1,7 +1,6 @@
 using Hackathon;
 
 var alg = new Algorithmus();
-var camera = new Camera();
 //var grid = camera.GetBoard();
 
 //bool[,] inputArray =
@@ -27,7 +26,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 app.UseCors("AngularDev");
 var game = new Game();
-game.StartGame();
+game.StartGame(app.Lifetime.ApplicationStopping);
 
 // 2D Grid zurückgeben
 app.MapGet("/api/grid", () =>
@@ -37,6 +36,10 @@ app.MapGet("/api/grid", () =>
         var grid = game.GetGrid();
 
         return Results.Ok(ToJaggedGrid(grid));
+    }
+    catch (CameraUnavailableException ex)
+    {
+        return Results.Problem(detail: ex.Message, statusCode: 503);
     }
     catch (InvalidOperationException ex)
     {
@@ -64,6 +67,10 @@ app.MapGet("/api/makeMove", () =>
         // HTTP 400
         return Results.BadRequest(new { Fehler = ex.Message });
     }
+    catch (CameraUnavailableException ex)
+    {
+        return Results.Problem(detail: ex.Message, statusCode: 503);
+    }
     catch (InvalidOperationException ex)
     {
         // HTTP 409
@@ -88,6 +95,10 @@ app.MapGet("/api/makeCustomMove", (int row, int col) =>
     {
         // HTTP 400
         return Results.BadRequest(new { Fehler = ex.Message });
+    }
+    catch (CameraUnavailableException ex)
+    {
+        return Results.Problem(detail: ex.Message, statusCode: 503);
     }
     catch (InvalidOperationException ex)
     {
