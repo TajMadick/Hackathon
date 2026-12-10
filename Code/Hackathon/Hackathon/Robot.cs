@@ -81,9 +81,9 @@ public class Robot
             return;
         }
         
-        OpenClaw();
+        PushBlock();
         
-        //PushBlock();
+        OpenClaw();
         
         
         PressClock();
