@@ -119,9 +119,8 @@ app.MapGet("/api/makeCustomMove", (int row, int col) =>
 {
     try
     {
-        var newGrid = game.MakeCustomMove(new Algorithmus.Pos2D(row, col));
-
-        return Results.Ok(ToJaggedGrid(newGrid));
+        game.MakeCustomMove(new Algorithmus.Pos2D(row, col));
+        return Results.Ok();
     }
     catch (ArgumentException ex)
     {

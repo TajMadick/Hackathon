@@ -7,6 +7,7 @@ class Game
     private readonly object _gridLock = new();
     private bool[,]? _grid;
     private int _lastObservedBlockCount;
+    private List<Algorithmus.Pos2D> ourBlocksPlaced = new List<Algorithmus.Pos2D>();
     private string? _cameraError = "Waiting for camera.";
 
     public Game()
@@ -81,28 +82,22 @@ class Game
         lock (_gridLock)
         {
             _grid = new bool[3, 3];
+            ourBlocksPlaced.Clear();
         }
     }
 
-    public bool[,] MakePerfectMove()
+    public void MakePerfectMove()
     {
-
-        // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         bool[,] kameraGrid = GetGrid();
-        // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
         var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
-        //// Arm sollte InvalidOperationException machen wenn Hardware ned geht
         _robot.MakeMove(perfectMove.Col, perfectMove.Row);
-        // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
-        return GetGrid();
+        ourBlocksPlaced.Add(perfectMove);
     }
 
-    public bool[,] MakeCustomMove(Algorithmus.Pos2D newMove)
+    public void MakeCustomMove(Algorithmus.Pos2D newMove)
     {
-        // Arm sollte InvalidOperationException machen wenn Hardware ned geht
         _robot.MakeMove(newMove.Row, newMove.Col);
-        // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
-        return GetGrid();
+        ourBlocksPlaced.Add(newMove);
     }
 }
 

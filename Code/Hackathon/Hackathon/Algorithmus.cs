@@ -14,11 +14,6 @@ public static class Algorithmus
     {
         public int Row { get; set; } = row;
         public int Col { get; set; } = col;
-
-        public bool InvalidPos()
-        {
-            return this.Row < 0 || this.Col < 0 || this.Col > 2 || this.Row > 2;
-        }
     }
 
     private static int GetAmountPieces(bool[,] grid)
