@@ -11,13 +11,13 @@ class Game
 
     public Game()
     {
-        _robot = new Robot();
-        _camera = new Camera();
+        // _robot = new Robot();
+        // _camera = new Camera();
     }
 
     public void StartGame(CancellationToken stoppingToken)
     {
-        _ = Task.Run(() => MonitorCameraAsync(stoppingToken), stoppingToken);
+        // _ = Task.Run(() => MonitorCameraAsync(stoppingToken), stoppingToken);
     }
 
     private async Task MonitorCameraAsync(CancellationToken stoppingToken)
@@ -69,11 +69,7 @@ class Game
 
     public bool[,] GetGrid()
     {
-        lock (_gridLock)
-        {
-            if (_cameraError is not null) throw new CameraUnavailableException(_cameraError);
-            return (bool[,])(_grid ?? throw new CameraUnavailableException("Waiting for camera.")).Clone();
-        }
+        return new bool[3, 3];
     }
 
     public void ResetGrid()
@@ -86,14 +82,17 @@ class Game
 
     public bool[,] MakePerfectMove()
     {
-
-        // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
-        bool[,] kameraGrid = GetGrid();
-        // Algorithmus soll ArgumentException werfen wenn es keine Möglichkeit mehr gibt
+        bool[,] kameraGrid =
+        {
+            { true, false, false },
+            { false, true, false },
+            { true, false, false },
+        };
+        
         var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
-        //// Arm sollte InvalidOperationException machen wenn Hardware ned geht
-        _robot.MakeMove(perfectMove.Row, perfectMove.Col);
-        // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
+        
+        Console.WriteLine(perfectMove.Row + " " +  perfectMove.Col);
+        
         return GetGrid();
     }
 

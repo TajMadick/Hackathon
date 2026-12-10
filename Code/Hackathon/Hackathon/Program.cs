@@ -25,6 +25,8 @@ app.UseCors(x => x
 var game = new Game();
 game.StartGame(app.Lifetime.ApplicationStopping);
 
+game.MakePerfectMove();
+
 // 2D Grid zurückgeben
 app.MapGet("/api/grid", () =>
 {

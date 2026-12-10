@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, OnDestroy, NgZone, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, map, switchMap, timer } from 'rxjs';
 import { BASE_PATH, HackathonService } from './swagger';
@@ -31,7 +31,7 @@ function errorMessage(error: unknown): string {
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
+export class App implements OnInit, OnDestroy {
   private readonly service = inject(HackathonService);
   private readonly http = inject(HttpClient);
   private readonly apiRoot = inject(BASE_PATH);
@@ -39,6 +39,26 @@ export class App {
   private lastObservedBlockCount = 0;
   private readonly moveError = signal('');
   protected readonly resetting = signal(false);
+
+  // für Stream
+  private zone = inject(NgZone);
+  private eventSource?: EventSource;
+  robotError = signal<string | null>(null);
+
+  ngOnInit() {
+    this.eventSource = new EventSource('https://localhost:5001/api/errors/stream');
+
+    this.eventSource.addEventListener('backend-error', (event: MessageEvent) => {
+      const data = JSON.parse(event.data);
+      this.zone.run(() => {
+        this.robotError.set(data.fehler ?? data.Fehler);
+      });
+    });
+  }
+
+  ngOnDestroy() {
+    this.eventSource?.close();
+  }
 
   protected readonly gridRef = rxResource<boolean[][], number>({
     params: signal(0),

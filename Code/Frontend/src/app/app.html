@@ -30,4 +30,11 @@
       <p class="error-message">{{ statusErrorGrid() }}</p>
     </aside>
   }
+
+  @if (robotError()) {
+    <aside class="error-area" aria-labelledby="error-title" role="status" aria-live="polite">
+      <h2 id="error-title">ERROR</h2>
+      <p class="error-message">{{ robotError() }}</p>
+    </aside>
+  }
 </div>
