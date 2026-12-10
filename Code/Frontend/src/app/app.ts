@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, OnInit, OnDestroy, NgZone, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, map, switchMap, timer } from 'rxjs';
 import { BASE_PATH, HackathonService } from './swagger';
@@ -31,7 +31,7 @@ function errorMessage(error: unknown): string {
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App implements OnInit, OnDestroy {
+export class App {
   private readonly service = inject(HackathonService);
   private readonly http = inject(HttpClient);
   private readonly apiRoot = inject(BASE_PATH);
@@ -42,30 +42,6 @@ export class App implements OnInit, OnDestroy {
   protected readonly selectionEnabled = signal(false);
   protected readonly selectedCell = signal<{ row: number; col: number } | null>(null);
   protected readonly customMovePending = signal(false);
-
-  // für Stream
-  private zone = inject(NgZone);
-  private eventSource?: EventSource;
-  private readonly robotErrorLastSeen = new Map<string, number>();
-  protected readonly robotErrors = signal<string[]>([]);
-
-  ngOnInit() {
-    this.eventSource = new EventSource(`${this.apiRoot}/api/roboErrors/stream`);
-
-    this.eventSource.addEventListener('backend-error', (event: MessageEvent) => {
-      const data = JSON.parse(event.data);
-      const message = data.fehler ?? data.Fehler;
-      if (typeof message !== 'string' || !message) return;
-      this.zone.run(() => {
-        this.robotErrorLastSeen.set(message, Date.now());
-        this.robotErrors.set([...this.robotErrorLastSeen.keys()]);
-      });
-    });
-  }
-
-  ngOnDestroy() {
-    this.eventSource?.close();
-  }
 
 
   protected readonly gridRef = rxResource<boolean[][], number>({
@@ -109,18 +85,16 @@ export class App implements OnInit, OnDestroy {
     }
   });
 
+  protected readonly robotErrors = signal<string[]>([]);
+
   constructor() {
-    interval(2000).pipe(takeUntilDestroyed()).subscribe(() => {
+    interval(1500).pipe(takeUntilDestroyed()).subscribe(() => {
       if (!this.resetting()) this.gridRef.reload();
-      const cutoff = Date.now() - 3500;
-      let changed = false;
-      for (const [message, lastSeen] of this.robotErrorLastSeen) {
-        if (lastSeen < cutoff) {
-          this.robotErrorLastSeen.delete(message);
-          changed = true;
-        }
-      }
-      if (changed) this.robotErrors.set([...this.robotErrorLastSeen.keys()]);
+
+      this.http.get<string[]>(`${this.apiRoot}/api/roboErrors`).subscribe({
+        next: errors => this.robotErrors.set(errors),
+        error: () => {}
+      });
     });
   }
 
