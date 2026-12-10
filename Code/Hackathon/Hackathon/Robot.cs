@@ -32,8 +32,8 @@ public class Robot
 
         _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
-        
-        Tests();
+
+        //Tests();
     }
 
     ~Robot()
@@ -53,12 +53,12 @@ public class Robot
     {
         IDLE,
         MOVING,
-        
+
         OPENENG_CLAW,
         CLOSING_CLAW,
-        
+
         PRESS_CLOCK,
-        
+
         EXTENDING_BOLT,
         RETRACTING_BOLT
     }
@@ -68,7 +68,7 @@ public class Robot
         public bool no_Error { get; set; }
         public bool Bolt_Sensor_Error { get; set; }
         public bool Component_Sensor_Error { get; set; }
-        
+
         public RobotMovement RobotMovement { get; set; }
     }
 
@@ -80,59 +80,57 @@ public class Robot
             throw new InvalidOperationException("Hardware is not fully operational!");
             return;
         }
-        
+
         OpenClaw();
-        
+
         //PushBlock();
-        
-        
+
+
         PressClock();
 
         // To not hit the clock
         Pose current = _robotClient.GetPose();
         Move(new Pose(current.X - 0.1, current.Y, current.Z, current.RX, current.RY, current.RZ));
-        
+
         GetBlock();
-        
-        
+
+
         DropOffBlock(row, col);
-        
-        
+
+
         PressClock();
     }
 
     private void DropOffBlock(int x, int y)
     {
         MoveToIndex(x, y);
-        
+
         MoveZ(-Consts.DISTANCE_BLOCK);
-        
+
         OpenClaw();
-        
+
         MoveZ(Consts.DISTANCE_BLOCK);
     }
-    
+
     private void GetBlock()
     {
-        //Move(Consts.POSE_ISOLATED_BLOCK);
-        
-        //Move(Consts.POSE_ISOLATED_BLOCK2);
-        
+        Move(Consts.POSE_ISOLATED_BLOCK);
+
         CloseClaw();
-        
-        //Move(Consts.POSE_ISOLATED_BLOCK);
+
+        MoveZ(0.1);
     }
-    
+
     private void PressClock()
     {
         Move(Consts.POSE_CLOCK);
 
         _status.RobotMovement = RobotMovement.PRESS_CLOCK;
-        
+
         MoveZ(-0.01);
         MoveZ(0.01);
     }
-    
+
     // Move the Arm up/down for dz
     private void MoveZ(double dz)
     {
@@ -147,9 +145,9 @@ public class Robot
         {
             //throw new InvalidOperationException("Hardware is not fully operational!");
         }
-        
+
         _status.RobotMovement = RobotMovement.MOVING;
-        
+
         _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED);
     }
 
@@ -158,17 +156,17 @@ public class Robot
     {
         Move(
             new Pose(Consts.POSE_FIRST_TILE.X - Consts.DISTANCE_TILES * col, Consts.POSE_FIRST_TILE.Y + Consts.DISTANCE_TILES * row, Consts.POSE_FIRST_TILE.Z, Consts.POSE_FIRST_TILE.RX, Consts.POSE_FIRST_TILE.RY,
-				Consts.POSE_FIRST_TILE.RZ));
+                Consts.POSE_FIRST_TILE.RZ));
     }
 
     // Close the Claw of the Robot
     private void CloseClaw()
     {
         _status.RobotMovement = RobotMovement.CLOSING_CLAW;
-        
+
         _robotClient.SetDigitalOutput(2, false);
         _robotClient.SetDigitalOutput(3, true);
-        
+
         _status.RobotMovement = RobotMovement.IDLE;
     }
 
@@ -176,7 +174,7 @@ public class Robot
     private void OpenClaw()
     {
         _status.RobotMovement = RobotMovement.OPENENG_CLAW;
-        
+
         _robotClient.SetDigitalOutput(3, false);
         _robotClient.SetDigitalOutput(2, true);
 
@@ -187,12 +185,12 @@ public class Robot
     private void RetractBolt()
     {
         _status.RobotMovement = RobotMovement.RETRACTING_BOLT;
-        
+
         _robotClient.SetDigitalOutput(0, false);
         _robotClient.SetDigitalOutput(1, true);
 
         Thread.Sleep(200);
-        
+
         _status.RobotMovement = RobotMovement.IDLE;
     }
 
@@ -200,12 +198,12 @@ public class Robot
     private void ExtendBolt()
     {
         _status.RobotMovement = RobotMovement.EXTENDING_BOLT;
-        
+
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
 
         Thread.Sleep(1500);
-        
+
         _status.RobotMovement = RobotMovement.IDLE;
     }
 
@@ -225,17 +223,17 @@ public class Robot
             }
         }
     }
-    
+
     public Status HardwareChecks()
     {
         lock (_status_lock)
         {
             bool[] inputs = _robotClient.DigitalInputs;
-            
+
             _status.no_Error = false;
             _status.Bolt_Sensor_Error = false;
             _status.Component_Sensor_Error = false;
-        
+
             if (inputs[4] == inputs[5] && _status.RobotMovement != RobotMovement.EXTENDING_BOLT && _status.RobotMovement != RobotMovement.RETRACTING_BOLT)
             {
                 _status.Bolt_Sensor_Error = true;
@@ -315,20 +313,20 @@ public class Robot
         robotClient.SendCommand(script.ToString());
         Thread.Sleep(2 * ((int)(durationSeconds * 1000) + 600));
 
-    robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
+        robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
     }
-    
+
     public void StackBlocks(bool[,] arr)
     {
         OpenClaw();
 
         int count = 0;
-        
+
         for (int i = 0; i < 3; i++)
         {
             for (int j = 0; j < 3; j++)
             {
-                if (arr[i,j])
+                if (arr[i, j])
                 {
                     StackBlock(i, j, count);
 
@@ -348,11 +346,11 @@ public class Robot
 
         Pose curr = _robotClient.GetPose();
         curr.Y -= Consts.BLOCK_LENGTH;
-        
+
         Move(target);
-        
+
         OpenClaw();
-        
+
         Move(curr);
     }
 
@@ -360,16 +358,16 @@ public class Robot
     {
         MoveToIndex(row, col);
         MoveZ(-Consts.DISTANCE_BLOCK);
-        
+
         CloseClaw();
-        
+
         MoveZ(Consts.DISTANCE_BLOCK);
     }
-    
+
     public void Tests()
     {
         //VictoryDance(_robotClient, Consts.SAFE);
-        
+
         //Console.WriteLine(_robotClient.GetJointPositions());
 
         bool[,] arr =
@@ -378,10 +376,10 @@ public class Robot
             { false, true, false },
             { false, false, true }
         };
-        
-        StackBlocks(arr);
-        
 
+        //StackBlocks(arr);
+
+        Move(Consts.POSE_ISOLATED_BLOCK);
 
         /*MoveZ(-Consts.DISTANCE_BLOCK);
 

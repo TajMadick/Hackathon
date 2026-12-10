@@ -7,7 +7,6 @@
   gap: 24px;
   padding: 0 24px 32px;
   background: #f3f5f9;
-  margin-top: 70px;
 }
 
 .game-card {
@@ -23,6 +22,7 @@
   background: #fff;
   box-shadow: 0 12px 32px rgb(23 39 68 / 8%);
   text-align: center;
+  margin-top: 20px;
 }
 
 h1 {
@@ -40,7 +40,11 @@ h1 {
 
 .team-name {
   min-height: 1.75rem;
-  margin: -8px 0 0;
+  margin: -20px 0 0;
+}
+
+.turn-status {
+  margin-top: -10px;
 }
 
 .game-grid {
@@ -151,7 +155,8 @@ h1 {
 
 .action-button,
 .confirm-button,
-.reset-button {
+.reset-button,
+.toggle-player-button {
   min-width: 190px;
   padding: 14px 24px;
   border: 0;
@@ -181,16 +186,26 @@ h1 {
   background: #4b5a70;
 }
 
+.toggle-player-button {
+  background: #0f766e;
+}
+
+.toggle-player-button:hover {
+  background: #115e59;
+}
+
 .action-button:focus-visible,
 .confirm-button:focus-visible,
-.reset-button:focus-visible {
+.reset-button:focus-visible,
+.toggle-player-button:focus-visible {
   outline: 3px solid #80aaff;
   outline-offset: 3px;
 }
 
 .action-button:disabled,
 .confirm-button:disabled,
-.reset-button:disabled {
+.reset-button:disabled,
+.toggle-player-button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -207,6 +222,7 @@ h1 {
   border-radius: 12px;
   background: #fff0f1;
   text-align: left;
+  margin-top: 20px;
 }
 
 .error-area h2 {

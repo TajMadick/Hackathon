@@ -34,7 +34,7 @@ def generateMask(frame):
 
     mask = cv2.inRange(frame, lower, upper)
 
-    cv2.imshow("Farbmaske", mask)
+    # cv2.imshow("Farbmaske", mask)
     # cv2.waitKey(0)
 
     return mask

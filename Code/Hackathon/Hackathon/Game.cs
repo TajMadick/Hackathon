@@ -13,7 +13,7 @@ class Game
     public Game()
     {
         _robot = new Robot();
-        //_camera = new Camera();
+        _camera = new Camera();
     }
     
     public void StartGame(CancellationToken stoppingToken)
@@ -90,7 +90,7 @@ class Game
     {
         bool[,] kameraGrid = GetGrid();
         var perfectMove = Algorithmus.GetBestPosition(kameraGrid);
-        _robot.MakeMove(perfectMove.Col, perfectMove.Row);
+        _robot.MakeMove(perfectMove.Row, perfectMove.Col);
         ourBlocksPlaced.Add(perfectMove);
     }
 

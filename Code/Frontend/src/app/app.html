@@ -45,7 +45,7 @@
         <button class="confirm-button" type="button" [disabled]="!selectedCell() || resetting() || customMovePending()" (click)="onConfirmSelection()">Auswahl bestätigen</button>
       }
       <button class="reset-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onReset()">Spielfeld zurücksetzen</button>
-      <button class="toggle-Player-button" type="button" [disabled]="hasThreeInARow() || customMovePending()" (click)="toggleTurn()">Spieler wechseln</button>
+      <button class="toggle-player-button" type="button" [disabled]="hasThreeInARow() || customMovePending()" (click)="toggleTurn()">Spieler wechseln</button>
     </div>
 
   </main>
