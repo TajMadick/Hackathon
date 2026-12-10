@@ -73,12 +73,13 @@ public class Robot
     {
         OpenClaw();
         
-        
-        PushBlock();
+        //PushBlock();
         
         
         PressClock();
 
+        Pose current = _robotClient.GetPose();
+        Move(new Pose(current.X - 0.1, current.Y, current.Z, current.RX, current.RY, current.RZ));
         
         GetBlock();
         
@@ -93,18 +94,22 @@ public class Robot
     {
         MoveToIndex(x, y);
         
+        MoveZ(-Consts.DISTANCE_BLOCK);
+        
         OpenClaw();
+        
+        MoveZ(Consts.DISTANCE_BLOCK);
     }
     
     private void GetBlock()
     {
         Move(Consts.POSE_ISOLATED_BLOCK);
         
-        MoveZ(-0.01);
+        Move(Consts.POSE_ISOLATED_BLOCK2);
         
         CloseClaw();
         
-        MoveZ(0.01);
+        Move(Consts.POSE_ISOLATED_BLOCK);
     }
     
     private void PressClock()
@@ -129,7 +134,7 @@ public class Robot
     {
         _status.RobotMovement = RobotMovement.MOVING;
         
-        Move(pose);
+        _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED);
     }
 
     // Move to a specified Index on the Grid. Top Left is 0/0
@@ -226,10 +231,14 @@ public class Robot
     
     public void Tests()
     {
+        //Move(Consts.POSE_CLOCK);
         
+        //OpenClaw();
+        
+        //MakeMove(0,0);
         //PushBlock();
         
-        
+        //OpenClaw();
         /*while (true)
         {
             if(_robotClient.DigitalInputs[4]) Console.WriteLine("Zylinder eingefahren!");

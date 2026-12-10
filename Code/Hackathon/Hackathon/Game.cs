@@ -17,6 +17,7 @@ class Game
     public void StartGame(CancellationToken stoppingToken)
     {
         _ = Task.Run(() => MonitorCameraAsync(stoppingToken), stoppingToken);
+        _robot.Tests();
     }
 
     private async Task MonitorCameraAsync(CancellationToken stoppingToken)
