@@ -1,6 +1,4 @@
-﻿using System.Globalization;
-using System.Text;
-using Fill.URLib;
+﻿using Fill.URLib;
 
 
 namespace Hackathon;
@@ -72,12 +70,8 @@ public class Robot
         public RobotMovement RobotMovement { get; set; }
     }
 
-    public void ThrowComponents()
-    {
-        
-    }
-    
-    public void MakeMove(int x, int y)
+
+    public void MakeMove(int row, int col)
     {
         if (!HardwareChecks().no_Error)
         {
@@ -99,7 +93,7 @@ public class Robot
         GetBlock();
         
         
-        DropOffBlock(x, y);
+        DropOffBlock(row, col);
         
         
         PressClock();
