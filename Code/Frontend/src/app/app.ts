@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, OnInit, OnDestroy, NgZone, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, OnDestroy, effect, untracked, NgZone, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval, map, switchMap, timer } from 'rxjs';
 import { BASE_PATH, HackathonService } from './swagger';
@@ -79,6 +79,39 @@ export class App implements OnInit, OnDestroy {
   protected readonly grid = this.displayedGrid;
   protected readonly statusErrorGrid = computed(() => this.moveError() || errorMessage(this.gridRef.error()));
 
+  // wer ist dran -> man kann nicht spielen wenn man nicht dran ist
+  protected readonly isMyTurn = signal(true);
+  protected readonly hasThreeInARow = computed(() => {
+        for (let i = 0; i < 3; i++)
+        {
+            if (this.grid()[i][0] && this.grid()[i][1] && this.grid()[i][2])
+                return true;
+
+            if (this.grid()[0][i] && this.grid()[1][i] && this.grid()[2][i])
+                return true;
+        }
+
+        return (this.grid()[0][0] && this.grid()[1][1] && this.grid()[2][2])
+               || (this.grid()[0][2] && this.grid()[1][1] && this.grid()[2][0]);
+  });
+
+  toggleTurn(): void {
+    this.isMyTurn.update(turn => !turn);
+  }
+
+  protected readonly weWon = signal<boolean | null>(null);
+
+  _ = effect(() => {
+    if (this.hasThreeInARow() && !this.weWon()) {
+      const myTurn = untracked(() => this.isMyTurn());
+      this.weWon.set(
+        myTurn
+          ? true
+          : false
+      );
+    }
+  });
+
   constructor() {
     interval(2000).pipe(takeUntilDestroyed()).subscribe(() => {
       if (!this.resetting()) this.gridRef.reload();
@@ -116,6 +149,9 @@ export class App implements OnInit, OnDestroy {
         this.moveError.set('');
         this.resetting.set(false);
         this.gridRef.reload();
+        // wenn spiel resettet wird sind wir wieder dran
+        this.isMyTurn.set(true);
+        this.weWon.set(null);
       },
       error: error => {
         this.moveError.set(errorMessage(error));

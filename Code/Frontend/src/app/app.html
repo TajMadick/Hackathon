@@ -3,6 +3,24 @@
     <h1 id="game-title">Spielfeld</h1>
     <p class="team-name">Rutschpartie</p>
 
+    @if (hasThreeInARow(); as result) {
+      <p class="game-status">
+        <strong>
+        @if (weWon) {
+          Rutschpartie hat gewonnen
+        }
+        @else
+        {
+          Gegner hat gewonnen
+        }
+        </strong>
+      </p>
+    } @else {
+      <p class="turn-status">
+        Am Zug: <strong>{{ isMyTurn() ? 'Du (Rutschpartie)' : 'Gegner' }}</strong>
+      </p>
+    }
+
     <div class="game-grid" role="grid" aria-label="3 mal 3 Spielfeld">
       @for (row of grid(); track $index) {
         <div class="game-row" role="row">
