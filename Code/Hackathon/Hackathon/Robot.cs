@@ -73,13 +73,13 @@ public class Robot
     }
 
 
+    private bool isAllowed()
+    {
+        return HardwareChecks().no_Error;
+    }
+    
     public void MakeMove(int row, int col)
     {
-        if (!HardwareChecks().no_Error)
-        {
-            throw new InvalidOperationException("Could not Start Game. Hardware is not fully operational!");
-        }
-        
         PushBlock();
         
         OpenClaw();
@@ -93,9 +93,7 @@ public class Robot
         
         GetBlock();
         
-        
         DropOffBlock(row, col);
-        
         
         PressClock();
     }
@@ -205,18 +203,23 @@ public class Robot
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
 
-        Thread.Sleep(400);
+        Thread.Sleep(500);
         
         _status.RobotMovement = RobotMovement.IDLE;
     }
 
     private void PushBlock()
     {
+        if (!isAllowed())
+        {
+            throw new InvalidOperationException("Hardware Error!");
+        }
+        
         if (_robotClient.DigitalInputs[6]) return;
         
         while (true)
         {
-            if (!HardwareChecks().no_Error) throw new InvalidOperationException("Could not Extend the Bolt! Check the Sensors");
+            if (!isAllowed()) throw new InvalidOperationException("Could not Extend the Bolt! Check the Sensors");
             
             if (_robotClient.DigitalInputs[4])
             {
