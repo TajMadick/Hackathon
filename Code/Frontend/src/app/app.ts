@@ -96,6 +96,7 @@ export class App implements OnInit, OnDestroy {
   });
 
   toggleTurn(): void {
+    if (this.weWon()) return;
     this.isMyTurn.update(turn => !turn);
   }
 
