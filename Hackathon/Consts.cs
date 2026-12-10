@@ -16,6 +16,11 @@ public static class Consts
 
 	// Position of the first Tile, needed for calculating the rest with offsets
 	public static readonly Pose POSE_FIRST_TILE = new(0.09754869, -0.430895236, 0.04685406467358877, 0, Math.PI, 0);
+	
+	public static readonly Pose POSE_CLOCK = new(0.3328084659973938,-0.04355713680715089,0.021396295924451497, 0, Math.PI, 0);
+	
+	public static readonly Pose POSE_ISOLATED_BLOCK = new(0.09754869, -0.430895236, 0.04685406467358877, 0, Math.PI, 0);
+	
 
 	// Distance to go down to a tile
 	public static readonly double DISTANCE_BLOCK = 0.035;
