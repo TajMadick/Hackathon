@@ -13,9 +13,9 @@ class Game
     public Game()
     {
         _robot = new Robot();
-        _camera = new Camera();
+        //_camera = new Camera();
     }
-
+    
     public void StartGame(CancellationToken stoppingToken)
     {
         _ = Task.Run(() => MonitorCameraAsync(stoppingToken), stoppingToken);

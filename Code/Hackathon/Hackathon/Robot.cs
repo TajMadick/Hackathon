@@ -1,4 +1,6 @@
-﻿using Fill.URLib;
+﻿using System.Globalization;
+using System.Text;
+using Fill.URLib;
 
 
 namespace Hackathon;
@@ -30,6 +32,8 @@ public class Robot
 
         _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
+        
+        Tests();
     }
 
     ~Robot()
@@ -71,6 +75,12 @@ public class Robot
 
     public void MakeMove(int row, int col)
     {
+        if (!HardwareChecks().no_Error)
+        {
+            throw new InvalidOperationException("Hardware is not fully operational!");
+            return;
+        }
+        
         OpenClaw();
         
         //PushBlock();
@@ -78,6 +88,7 @@ public class Robot
         
         PressClock();
 
+        // To not hit the clock
         Pose current = _robotClient.GetPose();
         Move(new Pose(current.X - 0.1, current.Y, current.Z, current.RX, current.RY, current.RZ));
         
@@ -103,13 +114,13 @@ public class Robot
     
     private void GetBlock()
     {
-        Move(Consts.POSE_ISOLATED_BLOCK);
+        //Move(Consts.POSE_ISOLATED_BLOCK);
         
-        Move(Consts.POSE_ISOLATED_BLOCK2);
+        //Move(Consts.POSE_ISOLATED_BLOCK2);
         
         CloseClaw();
         
-        Move(Consts.POSE_ISOLATED_BLOCK);
+        //Move(Consts.POSE_ISOLATED_BLOCK);
     }
     
     private void PressClock()
@@ -132,16 +143,21 @@ public class Robot
 
     private void Move(Pose pose)
     {
+        //if (!HardwareChecks().no_Error)
+        {
+            //throw new InvalidOperationException("Hardware is not fully operational!");
+        }
+        
         _status.RobotMovement = RobotMovement.MOVING;
         
         _robotClient.MoveJ(pose, Consts.ROBOT_ACCEL, Consts.ROBOT_SPEED);
     }
 
     // Move to a specified Index on the Grid. Top Left is 0/0
-    private void MoveToIndex(int x, int y)
+    private void MoveToIndex(int row, int col)
     {
         Move(
-            new Pose(Consts.POSE_FIRST_TILE.X - Consts.DISTANCE_TILES * x, Consts.POSE_FIRST_TILE.Y + Consts.DISTANCE_TILES * y, Consts.POSE_FIRST_TILE.Z, Consts.POSE_FIRST_TILE.RX, Consts.POSE_FIRST_TILE.RY,
+            new Pose(Consts.POSE_FIRST_TILE.X - Consts.DISTANCE_TILES * col, Consts.POSE_FIRST_TILE.Y + Consts.DISTANCE_TILES * row, Consts.POSE_FIRST_TILE.Z, Consts.POSE_FIRST_TILE.RX, Consts.POSE_FIRST_TILE.RY,
 				Consts.POSE_FIRST_TILE.RZ));
     }
 
@@ -170,15 +186,27 @@ public class Robot
     // Pull back the Bolt for Piece separation
     private void RetractBolt()
     {
+        _status.RobotMovement = RobotMovement.RETRACTING_BOLT;
+        
         _robotClient.SetDigitalOutput(0, false);
         _robotClient.SetDigitalOutput(1, true);
+
+        Thread.Sleep(200);
+        
+        _status.RobotMovement = RobotMovement.IDLE;
     }
 
     // Extend the Bolt for Piece separation
     private void ExtendBolt()
     {
+        _status.RobotMovement = RobotMovement.EXTENDING_BOLT;
+        
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
+
+        Thread.Sleep(1500);
+        
+        _status.RobotMovement = RobotMovement.IDLE;
     }
 
     private void PushBlock()
@@ -208,12 +236,12 @@ public class Robot
             _status.Bolt_Sensor_Error = false;
             _status.Component_Sensor_Error = false;
         
-            if (inputs[4] == inputs[5])
+            if (inputs[4] == inputs[5] && _status.RobotMovement != RobotMovement.EXTENDING_BOLT && _status.RobotMovement != RobotMovement.RETRACTING_BOLT)
             {
                 _status.Bolt_Sensor_Error = true;
-            } 
+            }
 
-            if (inputs[6] == inputs[7] && (_status.RobotMovement != RobotMovement.EXTENDING_BOLT && _status.RobotMovement != RobotMovement.RETRACTING_BOLT))
+            if (inputs[6] == inputs[7])
             {
                 _status.Component_Sensor_Error = true;
             }
@@ -228,29 +256,174 @@ public class Robot
     {
         return HardwareChecks();
     }
+
+    public void VictoryDance(
+        RobotClient robotClient,
+        JointVector safeCenterSpot,
+        double waveAmplitude = 0.25, // Radians (~14 deg) for shoulder/elbow wave
+        int waveCycles = 3, // Number of up/down arm pumps during the spin
+        double durationSeconds = 4.0, // Total duration of the 360 spin
+        double dt = 0.02) // URScript servoj timestep (20 ms)
+    {
+        // 1. Move to your tucked, collision-free starting posture first
+        robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
+
+        // 2. Pick spin direction (+2*PI or -2*PI) so J0 stays inside [-6.28, +6.28] rad
+        double fullTurn = safeCenterSpot.A <= 0 ? (2.0 * Math.PI) : (-2.0 * Math.PI);
+        int steps = (int)(durationSeconds / dt);
+
+        // 3. Build an atomic URScript function so there is zero network stutter
+        var script = new StringBuilder();
+        script.AppendLine("def victory_dance():");
+
+        for (int i = 1; i <= steps; i++)
+        {
+            double progress = (double)i / steps;
+
+            // Linear 360-degree base spin
+            double j0 = safeCenterSpot.A + (fullTurn * progress);
+
+            // Smooth sine wave (starts at 0 and ends at 0 so it returns cleanly to safeCenterSpot)
+            double waveOffset = waveAmplitude * Math.Sin(waveCycles * 2.0 * Math.PI * progress);
+            double j1 = safeCenterSpot.B - waveOffset; // Shoulder lifts up
+            double j2 = safeCenterSpot.C + waveOffset; // Elbow bends counter-phase
+            double j3 = safeCenterSpot.D - (waveOffset * 0.5);
+            double j4 = safeCenterSpot.E;
+
+            // Optional: twirl the gripper wrist (J5) 720 degrees during the spin
+            double j5 = safeCenterSpot.F + (2.0 * Math.PI * progress);
+
+            string line = string.Format(
+                CultureInfo.InvariantCulture,
+                "  servoj([{0:F5}, {1:F5}, {2:F5}, {3:F5}, {4:F5}, {5:F5}], 0, 0, {6:F3}, 0.1, 300)",
+                j0, j1, j2, j3, j4, j5, dt);
+
+            script.AppendLine(line);
+        }
+
+        // Smoothly settle back to the exact starting posture
+        string endMove = string.Format(
+            CultureInfo.InvariantCulture,
+            "  movej([{0:F5}, {1:F5}, {2:F5}, {3:F5}, {4:F5}, {5:F5}], a=0.01, v=0.01)",
+            safeCenterSpot.A, safeCenterSpot.B, safeCenterSpot.C,
+            safeCenterSpot.D, safeCenterSpot.E, safeCenterSpot.F);
+
+        script.AppendLine(endMove);
+        script.AppendLine("end");
+
+        // 4. Send the script (non-blocking at the library level) and wait for completion
+        robotClient.SendCommand(script.ToString());
+        Thread.Sleep(2 * ((int)(durationSeconds * 1000) + 600));
+
+    robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
+    }
+    
+    public void StackBlocks(bool[,] arr)
+    {
+        OpenClaw();
+
+        int count = 0;
+        
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 3; j++)
+            {
+                if (arr[i,j])
+                {
+                    StackBlock(i, j, count);
+
+                    count++;
+                }
+            }
+        }
+    }
+
+
+    private void StackBlock(int row, int col, int height)
+    {
+        GrabBlock(row, col);
+
+        Pose target = Consts.POSE_STACK_SPOT;
+        target.Z += height * Consts.BLOCK_HEIGHT;
+
+        Pose curr = _robotClient.GetPose();
+        curr.Y -= Consts.BLOCK_LENGTH;
+        
+        Move(target);
+        
+        OpenClaw();
+        
+        Move(curr);
+    }
+
+    private void GrabBlock(int row, int col)
+    {
+        MoveToIndex(row, col);
+        MoveZ(-Consts.DISTANCE_BLOCK);
+        
+        CloseClaw();
+        
+        MoveZ(Consts.DISTANCE_BLOCK);
+    }
     
     public void Tests()
     {
-        //Move(Consts.POSE_CLOCK);
+        //VictoryDance(_robotClient, Consts.SAFE);
         
+        //Console.WriteLine(_robotClient.GetJointPositions());
+
+        bool[,] arr =
+        {
+            { true, false, false },
+            { false, true, false },
+            { false, false, true }
+        };
+        
+        StackBlocks(arr);
+        
+
+
+        /*MoveZ(-Consts.DISTANCE_BLOCK);
+
+        CloseClaw();
+
+        MoveZ(Consts.DISTANCE_BLOCK);
+
+        _robotClient.MoveJ(Consts.POSE_ISOLATED_BLOCK, 0.5, 0.5);
+
+        MoveZ(0.1);
+        */
+
+
+
+        //Thread.Sleep(10);
+
+        //CloseClaw();
+
+        //MoveZ(0.1);
+
         //OpenClaw();
-        
+
         //MakeMove(0,0);
         //PushBlock();
-        
+
         //OpenClaw();
         /*while (true)
         {
-            if(_robotClient.DigitalInputs[4]) Console.WriteLine("Zylinder eingefahren!");
-            if (_robotClient.DigitalInputs[5]) Console.WriteLine("Zylinder ausgefahren!");
-        }
-        
-        RetractBolt();*/
-        
-        
+            //if(_robotClient.DigitalInputs[4]) Console.WriteLine("Zylinder eingefahren!");
+            //if (_robotClient.DigitalInputs[5]) Console.WriteLine("Zylinder ausgefahren!");
+
+            if(_robotClient.DigitalInputs[6]) Console.WriteLine("Teil erkannt!");
+            if (_robotClient.DigitalInputs[7]) Console.WriteLine("Teil nicht erkannt!");
+
+        }*/
+
+        //RetractBolt();
+
+
         // InvalidOperationException
-        
+
         //Console.WriteLine(_robotClient.GetPose());
-        
+
     }
 }
