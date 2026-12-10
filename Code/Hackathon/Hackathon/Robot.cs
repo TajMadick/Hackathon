@@ -33,7 +33,7 @@ public class Robot
         _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
         
-        //Tests();
+        Tests();
     }
 
     ~Robot()
@@ -77,8 +77,7 @@ public class Robot
     {
         if (!HardwareChecks().no_Error)
         {
-            //throw new InvalidOperationException("Hardware is not fully operational!");
-            return;
+            throw new InvalidOperationException("Could not Start Game. Hardware is not fully operational!");
         }
         
         PushBlock();
@@ -145,9 +144,9 @@ public class Robot
 
     private void Move(Pose pose)
     {
-        //if (!HardwareChecks().no_Error)
+        if (!HardwareChecks().no_Error)
         {
-            //throw new InvalidOperationException("Hardware is not fully operational!");
+            throw new InvalidOperationException("Stopped Robot! Hardware is not fully operational!");
         }
         
         _status.RobotMovement = RobotMovement.MOVING;
@@ -206,7 +205,7 @@ public class Robot
         _robotClient.SetDigitalOutput(1, false);
         _robotClient.SetDigitalOutput(0, true);
 
-        Thread.Sleep(1500);
+        Thread.Sleep(400);
         
         _status.RobotMovement = RobotMovement.IDLE;
     }
@@ -217,7 +216,7 @@ public class Robot
         
         while (true)
         {
-            if (!HardwareChecks().no_Error) throw new InvalidOperationException();
+            if (!HardwareChecks().no_Error) throw new InvalidOperationException("Could not Extend the Bolt! Check the Sensors");
             
             if (_robotClient.DigitalInputs[4])
             {
@@ -242,7 +241,7 @@ public class Robot
             _status.Bolt_Sensor_Error = false;
             _status.Component_Sensor_Error = false;
         
-            if (inputs[4] == inputs[5] && _status.RobotMovement != RobotMovement.EXTENDING_BOLT && _status.RobotMovement != RobotMovement.RETRACTING_BOLT)
+            if (inputs[4] == inputs[5] && (_status.RobotMovement != RobotMovement.EXTENDING_BOLT) && (_status.RobotMovement != RobotMovement.RETRACTING_BOLT))
             {
                 _status.Bolt_Sensor_Error = true;
             }
@@ -374,7 +373,9 @@ public class Robot
     
     public void Tests()
     {
-        MakeMove(0, 0);
+        //MakeMove(0, 0);
+        
+        Console.WriteLine("Test");
         
         //VictoryDance(_robotClient, Consts.SAFE);
         
@@ -388,6 +389,21 @@ public class Robot
             { false, true, false },
             { false, false, true }
         };
+        
+        while (true)
+        {
+            //if (!HardwareChecks().no_Error) throw new InvalidOperationException();
+            
+            if (_robotClient.DigitalInputs[4])
+            {
+                ExtendBolt();
+            }
+
+            if (_robotClient.DigitalInputs[5])
+            {
+                RetractBolt();
+            }
+        }
         
         //StackBlocks(arr);
         
