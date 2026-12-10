@@ -33,7 +33,7 @@ public class Robot
         _status.RobotMovement = RobotMovement.IDLE;
         HardwareChecks();
         
-        Tests();
+        // Tests();
     }
 
     ~Robot()
@@ -192,8 +192,12 @@ public class Robot
         _robotClient.SetDigitalOutput(0, false);
         _robotClient.SetDigitalOutput(1, true);
 
-        Thread.Sleep(200);
-        
+        // Warten, bis der Zylinder wirklich wieder am hinteren Sensor (DI 4) angekommen ist
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        while (!_robotClient.DigitalInputs[4] && sw.ElapsedMilliseconds < 1500)
+        {
+            Thread.Sleep(20);
+        }        
         _status.RobotMovement = RobotMovement.IDLE;
     }
 
