@@ -213,6 +213,8 @@ public class Robot
 
     private void PushBlock()
     {
+        if (_robotClient.DigitalInputs[6]) return;
+        
         while (true)
         {
             if (!HardwareChecks().no_Error) throw new InvalidOperationException();
