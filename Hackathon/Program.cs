@@ -95,15 +95,18 @@ class Game
     public Game()
     {
         _robot = new Robot();
+        // Algorithmus.TestAlgorithm();
     }
         
     public bool[,] GetGrid()
     {
+        return new bool[1, 1];
         return kamera.getGrid();
     }
 
     public bool[,] MakePerfectMove()
     {
+        return new bool[1, 1];
         // Kamera sollte InvalidOperationException machen wenn Hardware ned geht
         bool[,] kameraGrid = kamera.getGrid();
 
@@ -119,6 +122,7 @@ class Game
    
     public bool[,] MakeMove(Algorithmus.Pos2D newMove)
     {
+        return new bool[1, 1];
         // Arm sollte InvalidOperationException machen wenn Hardware ned geht
         _robot.Armlogik(newMove);
 

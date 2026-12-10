@@ -151,5 +151,83 @@ public static class Algorithmus
 
         return bestMove ?? backupMove ?? throw new ArgumentException("Es gibt keine Züge mehr");
     }
+
+    private static void AlgoRec(ref int wins, ref int losses, ref int possibleOutcomes, bool ourMove, bool [,] grid)
+    {
+        if (HasLost(grid))
+        {
+            if (ourMove) wins++;
+            else losses++;
+            possibleOutcomes++;
+            return;
+        }
+        
+        if (ourMove)
+        {
+            Pos2D move = GetBestPosition(grid);
+            grid[move.Row, move.Col] = true;
+            AlgoRec(ref wins, ref losses, ref possibleOutcomes, false, grid);
+            grid[move.Row, move.Col] = false;
+        }
+        else
+        {
+            for (int row = 0; row < 3; row++)
+            {
+                for (int col = 0; col < 3; col++)
+                {
+                    if (!IsTileOccupied(grid, new Pos2D(row, col)))
+                    {
+                        grid[row, col] = true;
+                        AlgoRec(ref wins, ref losses, ref possibleOutcomes, true, grid);
+                        grid[row, col] = false;
+                    }
+                }
+            }
+        }
+    }
+    
+    public static void TestAlgorithm()
+    {
+        bool ourMove = true;
+        bool[,] grid = new bool[3,3];
+        int possibleOutcomes = 0;
+        int wins = 0;
+        int losses = 0;
+        
+        // Wir starten
+        AlgoRec(ref wins, ref losses, ref possibleOutcomes, ourMove, grid);
+        Console.WriteLine("Wenn wir starten:");
+        Console.WriteLine("Alle Möglichen Züge: " + possibleOutcomes);
+        Console.WriteLine("Losses: " + losses);
+        Console.WriteLine("Wins: " + wins);
+
+        // Gegner startet und setzt Mitte
+        possibleOutcomes = 0;
+        wins = 0;
+        losses = 0;
+        grid = new bool[3, 3];
+        grid[1, 1] = true;
+        ourMove = true;
+
+        AlgoRec(ref wins, ref losses, ref possibleOutcomes, ourMove, grid);
+        Console.WriteLine("Wenn Gegner startet und Mitte setzt");
+        Console.WriteLine("Alle Möglichen Züge: " + possibleOutcomes);
+        Console.WriteLine("Losses: " + losses);
+        Console.WriteLine("Wins: " + wins);
+
+        // Gegner startet und setzt nicht Mitte
+        possibleOutcomes = 0;
+        wins = 0;
+        losses = 0;
+        grid = new bool[3, 3];
+        grid[0, 0] = true;
+        ourMove = true;
+
+        AlgoRec(ref wins, ref losses, ref possibleOutcomes, ourMove, grid);
+        Console.WriteLine("Wenn Gegner startet und nicht Mitte setzt");
+        Console.WriteLine("Alle Möglichen Züge: " + possibleOutcomes);
+        Console.WriteLine("Losses: " + losses);
+        Console.WriteLine("Wins: " + wins);
+    }
 }
 
