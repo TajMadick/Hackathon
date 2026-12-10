@@ -40,7 +40,7 @@
     </label>
 
     <div class="game-actions">
-      <button class="action-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onAction()">Spielzug starten</button>
+      <button class="action-button" type="button" [disabled]="hasThreeInARow() || resetting() || customMovePending()" (click)="onAction()">Spielzug starten</button>
       @if (selectionEnabled()) {
         <button class="confirm-button" type="button" [disabled]="!selectedCell() || resetting() || customMovePending()" (click)="onConfirmSelection()">Auswahl bestätigen</button>
       }

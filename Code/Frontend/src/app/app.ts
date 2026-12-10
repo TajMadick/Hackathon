@@ -97,6 +97,7 @@ export class App implements OnInit, OnDestroy {
   });
 
   toggleTurn(): void {
+    if (this.weWon() !== null) return;
     this.isMyTurn.update(turn => !turn);
   }
 
@@ -135,7 +136,7 @@ export class App implements OnInit, OnDestroy {
   }
 
   onAction(): void {
-    if (this.resetting() || this.customMovePending()) return;
+    if (this.hasThreeInARow() || this.resetting() || this.customMovePending()) return;
     this.service.apiMakeMoveGet().pipe(
       switchMap(() => timer(2000))
     ).subscribe({
