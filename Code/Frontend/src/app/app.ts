@@ -1,8 +1,30 @@
-import { Component, computed, inject, signal,  } from '@angular/core';
-import { HackathonService } from './swagger';
-import { rxResource,  } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { switchMap, timer } from 'rxjs';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval, map, switchMap, timer } from 'rxjs';
+import { HackathonService } from './swagger';
+
+const emptyGrid: boolean[][] = [
+  [false, false, false],
+  [false, false, false],
+  [false, false, false],
+];
+
+function isGrid(value: unknown): value is boolean[][] {
+  return Array.isArray(value) && value.length === 3 && value.every(
+    row => Array.isArray(row) && row.length === 3 && row.every(cell => typeof cell === 'boolean')
+  );
+}
+
+function errorMessage(error: unknown): string {
+  if (!error) return '';
+  if (!(error instanceof HttpErrorResponse)) {
+    return error instanceof Error ? error.message : 'Unknown backend error.';
+  }
+
+  const detail = error.error?.detail ?? error.error?.Fehler;
+  return detail ? `HTTP ${error.status}: ${detail}` : error.message;
+}
 
 @Component({
   selector: 'app-root',
@@ -10,30 +32,33 @@ import { switchMap, timer } from 'rxjs';
   styleUrl: './app.scss'
 })
 export class App {
-  
-  protected service = inject(HackathonService);
+  private readonly service = inject(HackathonService);
+  private readonly lastGrid = signal<boolean[][]>(emptyGrid);
+  private readonly moveError = signal('');
 
-  protected grid = computed<boolean[][] | undefined>(() => this.gridRef.hasValue() ? this.gridRef.value() : undefined);
-  protected gridRef = rxResource({
+  protected readonly gridRef = rxResource<boolean[][], number>({
     params: signal(0),
-    stream: () => this.service.apiGridGet()
-  })
-
-  protected statusErrorGrid = computed(() => {
-    const error = this.gridRef.error();
-    if (!(error instanceof HttpErrorResponse)) return error ? 'Unknown error at backend call.' : '';
-    console.log(JSON.stringify(error, null, 2));
-    let errorDetail = 'An error occured when calling the backend';
-    if (error.error) {
-      errorDetail = typeof error.error === 'string'
-        ? error.error : JSON.stringify(error.error);
-    }
-    return `${error.message || `HTTP ${error.status}`}.\r\n${errorDetail}`;
+    stream: () => this.service.apiGridGet().pipe(map((value: unknown) => {
+      if (!isGrid(value)) throw new Error('Backend returned an invalid 3×3 grid.');
+      this.lastGrid.set(value);
+      this.moveError.set('');
+      return value;
+    })),
   });
+
+  protected readonly grid = computed(() => this.gridRef.hasValue() ? this.gridRef.value() : this.lastGrid());
+  protected readonly statusErrorGrid = computed(() => this.moveError() || errorMessage(this.gridRef.error()));
+
+  constructor() {
+    interval(3000).pipe(takeUntilDestroyed()).subscribe(() => this.gridRef.reload());
+  }
 
   onAction(): void {
     this.service.apiMakeMoveGet().pipe(
       switchMap(() => timer(2000))
-    ).subscribe(() => this.gridRef.reload());
+    ).subscribe({
+      next: () => this.gridRef.reload(),
+      error: error => this.moveError.set(errorMessage(error)),
+    });
   }
 }

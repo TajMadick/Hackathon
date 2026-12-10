@@ -17,6 +17,8 @@ public class Camera
             dynamic sys = Py.Import("sys");
             sys.path.append(@"C:\Users\Schule\Documents\HTL\Hackathon_2026\Code\Kamera");
         }
+
+        PythonEngine.BeginAllowThreads();
     }
 
     public bool[,] GetGrid()

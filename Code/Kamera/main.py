@@ -1,4 +1,5 @@
 
+from datetime import timedelta
 from threading import Lock
 
 import cv2
@@ -8,6 +9,7 @@ import numpy as np
 _pipeline = None
 _queue = None
 _camera_lock = Lock()
+_FRAME_TIMEOUT = timedelta(seconds=3)
 
 def evaluate(mask):
     grid = np.zeros((3, 3), dtype=bool)
@@ -38,9 +40,28 @@ def generateMask(frame):
     return mask
     
 
-def takePicture(queue):
-    frame = queue.get().getCvFrame()
+def _next_frame(queue):
+    frame = queue.get(_FRAME_TIMEOUT)
+    if frame is None:
+        raise TimeoutError("Camera did not provide a frame within 3 seconds.")
+    return frame
 
+
+def _reset_camera():
+    global _pipeline, _queue
+
+    pipeline = _pipeline
+    _pipeline = None
+    _queue = None
+    if pipeline is not None:
+        try:
+            pipeline.stop()
+        except Exception:
+            pass
+
+
+def takePicture(queue):
+    frame = _next_frame(queue).getCvFrame()
     mask = generateMask(frame)
     return evaluate(mask)
 
@@ -49,21 +70,23 @@ def getBoard():
     global _pipeline, _queue
 
     with _camera_lock:
-        if _queue is None:
-            pipeline = dai.Pipeline()
-            camera = pipeline.create(dai.node.Camera).build(
-                dai.CameraBoardSocket.CAM_A
-            )
-            queue = camera.requestOutput((640, 480)).createOutputQueue(
-                maxSize=1, blocking=False
-            )
-            pipeline.start()
+        try:
+            if _pipeline is None or not _pipeline.isRunning():
+                _reset_camera()
+                _pipeline = dai.Pipeline()
+                camera = _pipeline.create(dai.node.Camera).build(
+                    dai.CameraBoardSocket.CAM_A
+                )
+                _queue = camera.requestOutput((640, 480)).createOutputQueue(
+                    maxSize=1, blocking=False
+                )
+                _pipeline.start()
 
-            # Let the camera settle only on the first capture.
-            for _ in range(60):
-                queue.get()
+                # Let the camera settle after each connection.
+                for _ in range(60):
+                    _next_frame(_queue)
 
-            _pipeline = pipeline
-            _queue = queue
-
-        return takePicture(_queue).tolist()
+            return takePicture(_queue).tolist()
+        except Exception:
+            _reset_camera()
+            raise
