@@ -37,7 +37,7 @@ public class Robot
         _movement = RobotMovement.IDLE;
         InternalHardwareCheck();
         
-        // Tests();
+        Tests();
     }
 
     ~Robot()
@@ -184,8 +184,8 @@ public class Robot
             PressClock();
 
             // To not hit the clock
-            Pose path = TransformPose(_robotClient.GetPose(), -0.1, 0, 0);
-            Move(path);
+            //Pose path = TransformPose(_robotClient.GetPose(), -0.1, 0, 0);
+            //Move(path);
         
             GetBlock();
         
@@ -213,18 +213,24 @@ public class Robot
 
         var sw = System.Diagnostics.Stopwatch.StartNew();
         
-        while (!_robotClient.DigitalInputs[5] && sw.ElapsedMilliseconds < 1500)
+        while (!_robotClient.DigitalInputs[5] && sw.ElapsedMilliseconds < 2000)
         {
             Thread.Sleep(20);
         }
 
-        if (sw.ElapsedMilliseconds < 1500)
+        if (sw.ElapsedMilliseconds > 2000)
         {
+            if (!HardwareOverride)
+            {
+                if (!_internal.errors.Contains(InternalError.FRONT_BOLT_SENSOR)) _internal.errors.Add(InternalError.FRONT_BOLT_SENSOR);
+                throw new HardwareFaultException(
+                    "Stopped Robot! Hardware is not fully Operational! Front Bolt Sensor Error!");
+            }
+            
+            RetractBolt();
+            
             _robotClient.SetDigitalOutput(0, false);
             
-            if (!_internal.errors.Contains(InternalError.FRONT_BOLT_SENSOR)) _internal.errors.Add(InternalError.FRONT_BOLT_SENSOR);
-            throw new HardwareFaultException(
-                "Stopped Robot! Hardware is not fully Operational! Front Bolt Sensor Error!");
         }
         else
         {
@@ -253,10 +259,14 @@ public class Robot
         if (sw.ElapsedMilliseconds < 1500)
         {
             _robotClient.SetDigitalOutput(1, false);
+
+            if (!HardwareOverride)
+            {
+                _internal.errors.Add(InternalError.BACK_BOLT_SENSOR);
+                throw new HardwareFaultException(
+                    "Stopped Robot! Hardware is not fully Operational! Back Bolt Sensor Error!");
+            }
             
-            _internal.errors.Add(InternalError.BACK_BOLT_SENSOR);
-            throw new HardwareFaultException(
-                "Stopped Robot! Hardware is not fully Operational! Back Bolt Sensor Error!");
         }
         else
         {
@@ -279,7 +289,7 @@ public class Robot
     
     private void GetBlock()
     {
-        Pose top = TransformPose(Consts.POSE_ISOLATED_BLOCK, 0, 0, 0.01);
+        Pose top = TransformPose(Consts.POSE_ISOLATED_BLOCK, 0, 0, 0.05);
         Move(top);
         
         Move(Consts.POSE_ISOLATED_BLOCK);
@@ -423,7 +433,8 @@ public class Robot
     
     public void Tests()
     {
-        //MakeMove(0, 0);
+        RetractBolt();
+        MakeMove(0, 0);
         
         Console.WriteLine("Test");
         
@@ -440,7 +451,7 @@ public class Robot
             { false, false, true }
         };
         
-        while (true)
+        /*while (true)
         {
             //if (!HardwareChecks().no_Error) throw new InvalidOperationException();
             
@@ -453,7 +464,7 @@ public class Robot
             {
                 RetractBolt();
             }
-        }
+        }*/
         
         //StackBlocks(arr);
         
