@@ -11,8 +11,8 @@ namespace Hackathon;
 public static class Consts
 {
     public static readonly string ROBOT_IP = "192.168.100.1";
-    public static readonly double ROBOT_ACCEL = 20;
-    public static readonly double ROBOT_SPEED = 20;
+    public static readonly double ROBOT_ACCEL = 1;
+    public static readonly double ROBOT_SPEED = 1;
 
     // Position of the first Tile, needed for calculating the rest with offsets
     public static readonly Pose POSE_FIRST_TILE = new(0.09754869, -0.430895236, 0.04685406467358877, 0, Math.PI, 0);
@@ -23,10 +23,11 @@ public static class Consts
 
     public static readonly Pose POSE_STACK_SPOT = new(0, 0, 0, 0, Math.PI, 0);
     
-    public static readonly Pose POSE_ISOLATED_BLOCK = new(0.20877534460787034,0.04812153934008929,0.02369904955676412,0,Math.PI,0.6108652);
+    public static readonly Pose POSE_ISOLATED_BLOCK = new(0.20877534460787034,0.04812153934008929-0.103,0.02369904955676412,0,Math.PI,0.6108652);
+    
 
     // Distance to go down to a tile
-    public static readonly double DISTANCE_BLOCK = 0.035;
+    public static readonly double DISTANCE_BLOCK = 0.03;
 
     public static readonly double DISTANCE_TILES = 0.092;
 
