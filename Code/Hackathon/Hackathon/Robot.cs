@@ -505,18 +505,16 @@ public class Robot
     }
     
     public void VictoryDance(
-        RobotClient robotClient,
-        JointVector safeCenterSpot,
         double waveAmplitude = 0.25, // Radians (~14 deg) for shoulder/elbow wave
         int waveCycles = 3, // Number of up/down arm pumps during the spin
         double durationSeconds = 4.0, // Total duration of the 360 spin
         double dt = 0.02) // URScript servoj timestep (20 ms)
     {
         // 1. Move to your tucked, collision-free starting posture first
-        robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
+        _robotClient.MoveJ(Consts.SAFE, a: 1, v: 1, blocking: true);
 
         // 2. Pick spin direction (+2*PI or -2*PI) so J0 stays inside [-6.28, +6.28] rad
-        double fullTurn = safeCenterSpot.A <= 0 ? (2.0 * Math.PI) : (-2.0 * Math.PI);
+        double fullTurn = Consts.SAFE.A <= 0 ? (2.0 * Math.PI) : (-2.0 * Math.PI);
         int steps = (int)(durationSeconds / dt);
 
         // 3. Build an atomic URScript function so there is zero network stutter
@@ -528,17 +526,17 @@ public class Robot
             double progress = (double)i / steps;
 
             // Linear 360-degree base spin
-            double j0 = safeCenterSpot.A + (fullTurn * progress);
+            double j0 = Consts.SAFE.A + (fullTurn * progress);
 
             // Smooth sine wave (starts at 0 and ends at 0 so it returns cleanly to safeCenterSpot)
             double waveOffset = waveAmplitude * Math.Sin(waveCycles * 2.0 * Math.PI * progress);
-            double j1 = safeCenterSpot.B - waveOffset; // Shoulder lifts up
-            double j2 = safeCenterSpot.C + waveOffset; // Elbow bends counter-phase
-            double j3 = safeCenterSpot.D - (waveOffset * 0.5);
-            double j4 = safeCenterSpot.E;
+            double j1 = Consts.SAFE.B - waveOffset; // Shoulder lifts up
+            double j2 = Consts.SAFE.C + waveOffset; // Elbow bends counter-phase
+            double j3 = Consts.SAFE.D - (waveOffset * 0.5);
+            double j4 = Consts.SAFE.E;
 
             // Optional: twirl the gripper wrist (J5) 720 degrees during the spin
-            double j5 = safeCenterSpot.F + (2.0 * Math.PI * progress);
+            double j5 = Consts.SAFE.F + (2.0 * Math.PI * progress);
 
             string line = string.Format(
                 CultureInfo.InvariantCulture,
@@ -552,17 +550,17 @@ public class Robot
         string endMove = string.Format(
             CultureInfo.InvariantCulture,
             "  movej([{0:F5}, {1:F5}, {2:F5}, {3:F5}, {4:F5}, {5:F5}], a=0.01, v=0.01)",
-            safeCenterSpot.A, safeCenterSpot.B, safeCenterSpot.C,
-            safeCenterSpot.D, safeCenterSpot.E, safeCenterSpot.F);
+            Consts.SAFE.A, Consts.SAFE.B, Consts.SAFE.C,
+            Consts.SAFE.D, Consts.SAFE.E, Consts.SAFE.F);
 
         script.AppendLine(endMove);
         script.AppendLine("end");
 
         // 4. Send the script (non-blocking at the library level) and wait for completion
-        robotClient.SendCommand(script.ToString());
+        _robotClient.SendCommand(script.ToString());
         Thread.Sleep(2 * ((int)(durationSeconds * 1000) + 600));
 
-        robotClient.MoveJ(safeCenterSpot, a: 1, v: 1, blocking: true);
+        _robotClient.MoveJ(Consts.SAFE, a: 1, v: 1, blocking: true);
     }
     
     

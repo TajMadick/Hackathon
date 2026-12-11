@@ -22,6 +22,11 @@ class Game
         _ = Task.Run(() => MonitorCameraAsync(stoppingToken), stoppingToken);
     }
 
+    public void VictoryDance()
+    {
+        _robot.VictoryDance();
+    }
+
     private async Task MonitorCameraAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)

@@ -57,6 +57,12 @@ app.MapPost("/api/grid/reset", () =>
     return Results.NoContent();
 });
 
+app.MapPost("/api/victoryDance", () =>
+{
+    game.VictoryDance();
+    return Results.NoContent();
+});
+
 app.MapGet("/api/roboErrors", () =>
 {
     var robotStatus = game.GetRobotStatus();
