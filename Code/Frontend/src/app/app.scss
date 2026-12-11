@@ -268,3 +268,30 @@ h1 {
     max-height: none;
   }
 }
+
+.victory-dance-button {
+  min-width: 190px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 10px;
+  background: #d97706;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.victory-dance-button:hover {
+  background: #b45309;
+}
+
+.victory-dance-button:focus-visible {
+  outline: 3px solid #80aaff;
+  outline-offset: 3px;
+}
+
+.victory-dance-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

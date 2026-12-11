@@ -46,7 +46,9 @@
       }
       <button class="reset-button" type="button" [disabled]="resetting() || customMovePending()" (click)="onReset()">Spielfeld zurücksetzen</button>
       <button class="toggle-player-button" type="button" [disabled]="hasThreeInARow() || customMovePending()" (click)="toggleTurn()">Spieler wechseln</button>
-      <button class="victory-dance-button" type="button" [disabled]="!weWon()" (click)="victoryDance()">Victory Dance</button>
+      <button class="victory-dance-button" type="button" [disabled]="!weWon() || dancing()" (click)="victoryDance()">
+        Victory Dance
+      </button>
     </div>
 
   </main>

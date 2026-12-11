@@ -151,6 +151,24 @@ export class App {
     this.selectedCell.set({ row, col });
   }
 
+  protected readonly dancing = signal(false);
+
+  victoryDance(): void {
+    if (!this.weWon() || this.dancing()) return;
+
+    this.dancing.set(true);
+    this.http.get<void>(`${this.apiRoot}/api/victoryDance`).subscribe({
+      next: () => {
+        this.moveError.set('');
+        this.dancing.set(false);
+      },
+      error: error => {
+        this.moveError.set(errorMessage(error));
+        this.dancing.set(false);
+      },
+    });
+  }
+
   onConfirmSelection(): void {
     const cell = this.selectedCell();
     if (!this.selectionEnabled() || !cell || this.resetting() || this.customMovePending()) return;
