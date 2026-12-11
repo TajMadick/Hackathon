@@ -24,7 +24,7 @@ public class Robot
 {
     private readonly RobotClient _robotClient;
     public RobotMovement _movement { get; set; }
-    private InternalStatus _internal;
+    private InternalStatus _internal = new InternalStatus();
     public bool HardwareOverride = false;
     
     private readonly Lock _status_lock = new Lock();
