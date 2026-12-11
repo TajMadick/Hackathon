@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Python.Runtime;
 
 namespace Hackathon;
@@ -6,16 +7,32 @@ public class Camera
 {
     public Camera()
     {
-        Runtime.PythonDLL = @"C:\Users\Schule\Python311\python311.dll";
-
-        PythonEngine.PythonHome = @"C:\Users\Schule\Python311";
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            Runtime.PythonDLL = @"C:\Users\Schule\Python311\python311.dll";
+            PythonEngine.PythonHome = @"C:\Users\Schule\Python311";
+        }
+        else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            // HIER oben (vor Initialize) muss Python 3.13 bzw. 3.11 stehen:
+            Runtime.PythonDLL = "/usr/lib64/libpython3.13.so.1.0"; 
+        }
 
         PythonEngine.Initialize();
 
         using (Py.GIL())
         {
             dynamic sys = Py.Import("sys");
-            sys.path.append(@"C:\Users\Schule\Documents\HTL\Hackathon_2026\Code\Kamera");
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                sys.path.append(@"C:\Users\Schule\Documents\HTL\Hackathon_2026\Code\Kamera");
+            }
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                // HIER unten gehört wieder der Pfad zu deinem Kamera-Ordner hin:
+                sys.path.append("/home/alex/Code/CSharp/Hackathon/Code/Kamera");
+            }
         }
 
         PythonEngine.BeginAllowThreads();
