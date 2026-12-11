@@ -14,6 +14,7 @@ class Game
     {
         _robot = new Robot();
         _camera = new Camera();
+        _robot.SetCameraError(true); // <-- HIER EINFÜGEN
     }
     
     public void StartGame(CancellationToken stoppingToken)
@@ -42,6 +43,7 @@ class Game
                     _lastObservedBlockCount = blockCount;
                     _cameraError = null;
                 }
+                _robot.SetCameraError(false);
             }
             catch (Exception ex)
             {
@@ -50,6 +52,7 @@ class Game
                 {
                     _cameraError = $"Camera unavailable: {ex.Message}";
                 }
+                _robot.SetCameraError(true);
             }
 
             try

@@ -84,7 +84,7 @@ public class Robot
     {
         BACK_BOLT_SENSOR,
         FRONT_BOLT_SENSOR,
-        
+        CAMERA_ERROR,
         COMPONENT_SENSOR
     }
     
@@ -103,6 +103,23 @@ public class Robot
         public InternalStatus()
         {
             errors = new List<InternalError>();
+        }
+    }
+    
+    // 3. Neue Methode für Game.cs:
+    public void SetCameraError(bool hasError)
+    {
+        lock (_status_lock)
+        {
+            if (hasError)
+            {
+                if (!_internal.errors.Contains(InternalError.CAMERA_ERROR))
+                    _internal.errors.Add(InternalError.CAMERA_ERROR);
+            }
+            else
+            {
+                _internal.errors.Remove(InternalError.CAMERA_ERROR);
+            }
         }
     }
     
@@ -354,6 +371,12 @@ public class Robot
 
     private void InternalHardwareCheck()
     {
+        if (_internal.errors.Contains(InternalError.CAMERA_ERROR))
+        {
+            throw new HardwareFaultException(
+                "Stopped Robot! Hardware is not fully Operational! Camera Error!");
+        } 
+        
         if (HardwareOverride) return;
         
         bool[] inputs = _robotClient.DigitalInputs;
